@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import {
@@ -18,23 +18,41 @@ export default function ClientOverviewPage() {
   const { data: session } = useSession();
   const [requests, setRequests] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const loadRequests = useCallback(async () => {
+    try {
+      const res = await fetch("/api/requests/my", { cache: "no-store" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Unable to load Request Rooms.");
+
+      setRequests(data.requests || []);
+      setError("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to refresh Request Rooms.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    async function load() {
-      try {
-        const res = await fetch("/api/requests/my");
-        if (res.ok) {
-          const d = await res.json();
-          setRequests(d.requests || []);
-        }
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    }
-    if (session?.user) load();
-  }, [session?.user]);
+    if (!session?.user) return;
+
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") void loadRequests();
+    };
+
+    void loadRequests();
+    const interval = window.setInterval(refreshWhenVisible, 10000);
+    window.addEventListener("focus", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
+  }, [session?.user, loadRequests]);
 
   if (loading) {
     return (
@@ -72,6 +90,12 @@ export default function ClientOverviewPage() {
           <span>Create a Request Room</span>
         </Link>
       </div>
+
+      {error && (
+        <p role="alert" className="text-sm text-red-600">
+          {error}
+        </p>
+      )}
 
       {/* Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

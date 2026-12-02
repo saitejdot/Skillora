@@ -98,6 +98,20 @@ export async function PUT(req: Request) {
       skills,
     } = parsed.data;
 
+    const normalizedSkills = skills?.reduce(
+      (uniqueSkills, rawName) => {
+        const name = rawName.trim();
+        const slug = slugify(name);
+
+        if (name && slug && !uniqueSkills.has(slug)) {
+          uniqueSkills.set(slug, { name, slug });
+        }
+
+        return uniqueSkills;
+      },
+      new Map<string, { name: string; slug: string }>()
+    );
+
     const studentProfile = await prisma.$transaction(async (tx) => {
       await tx.user.update({
         where: { id: authUser.id },
@@ -141,41 +155,39 @@ export async function PUT(req: Request) {
         },
       });
 
-      if (skills && Array.isArray(skills)) {
+      if (normalizedSkills) {
         await tx.studentSkill.deleteMany({
           where: { studentProfileId: sp.id },
         });
 
-        for (const rawName of skills) {
-          const name = rawName.trim();
-          if (!name) continue;
-          const slug = slugify(name);
-          if (!slug) continue;
-
-          const skill = await tx.skill.upsert({
-            where: { slug },
-            create: { name, slug, isActive: true },
-            update: {},
+        const skillsToSave = Array.from(normalizedSkills.values());
+        if (skillsToSave.length > 0) {
+          await tx.skill.createMany({
+            data: skillsToSave.map(({ name, slug }) => ({
+              name,
+              slug,
+              isActive: true,
+            })),
+            skipDuplicates: true,
           });
 
-          await tx.studentSkill.upsert({
-            where: {
-              studentProfileId_skillId: {
-                studentProfileId: sp.id,
-                skillId: skill.id,
-              },
-            },
-            create: {
+          const savedSkills = await tx.skill.findMany({
+            where: { slug: { in: skillsToSave.map(({ slug }) => slug) } },
+            select: { id: true },
+          });
+
+          await tx.studentSkill.createMany({
+            data: savedSkills.map(({ id: skillId }) => ({
               studentProfileId: sp.id,
-              skillId: skill.id,
-            },
-            update: {},
+              skillId,
+            })),
+            skipDuplicates: true,
           });
         }
       }
 
       return sp;
-    });
+    }, { maxWait: 10_000, timeout: 15_000 });
 
     return NextResponse.json({
       message: "Student profile updated successfully",
