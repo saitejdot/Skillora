@@ -3,11 +3,8 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
-  Users,
   Search,
   ShieldCheck,
-  Ban,
-  CheckCircle2,
   ExternalLink,
   Loader2,
 } from "lucide-react";
@@ -37,29 +34,22 @@ export default function AdminUsersPage() {
     fetchUsers();
   }, []);
 
-  const handleToggleBlock = async (userId: string, currentBlocked: boolean) => {
+  const handleToggleActive = async (userId: string, currentActive: boolean) => {
     setUpdatingId(userId);
     try {
       const res = await fetch("/api/admin/users", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId, isBlocked: !currentBlocked }),
+        body: JSON.stringify({ userId, isActive: !currentActive }),
       });
       if (res.ok) {
         setUsers((prev) =>
-          prev.map((u) => (u.id === userId ? { ...u, isBlocked: !currentBlocked } : u))
+          prev.map((u) => (u.id === userId ? { ...u, isActive: !currentActive } : u))
         );
       }
-    } catch (err) {
-      console.error(err);
     } finally {
       setUpdatingId(null);
     }
-  };
-
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    fetchUsers();
   };
 
   if (loading) {
@@ -79,11 +69,17 @@ export default function AdminUsersPage() {
             User Management ({users.length})
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Browse registered student and buyer accounts, manage access, or suspend users.
+            Browse registered students and clients, inspect profiles, and activate or deactivate accounts.
           </p>
         </div>
 
-        <form onSubmit={handleSearchSubmit} className="relative max-w-xs w-full">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            fetchUsers();
+          }}
+          className="relative max-w-xs w-full"
+        >
           <input
             type="text"
             placeholder="Search by name or email..."
@@ -95,13 +91,13 @@ export default function AdminUsersPage() {
         </form>
       </div>
 
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px]">
             <tr>
               <th className="px-5 py-3.5">User</th>
-              <th className="px-5 py-3.5">Role / Mode</th>
-              <th className="px-5 py-3.5">College</th>
+              <th className="px-5 py-3.5">Role</th>
+              <th className="px-5 py-3.5">Affiliation</th>
               <th className="px-5 py-3.5">Verification</th>
               <th className="px-5 py-3.5">Status</th>
               <th className="px-5 py-3.5 text-right">Actions</th>
@@ -112,9 +108,9 @@ export default function AdminUsersPage() {
               <tr key={u.id} className="hover:bg-slate-50">
                 <td className="px-5 py-4">
                   <div className="flex items-center gap-3">
-                    <Avatar src={u.avatar} fallback={u.name} size="sm" />
+                    <Avatar src={u.avatar} fallback={u.fullName} size="sm" />
                     <div>
-                      <p className="font-bold text-slate-900">{u.name}</p>
+                      <p className="font-bold text-slate-900">{u.fullName}</p>
                       <p className="text-[11px] text-slate-500">{u.email}</p>
                     </div>
                   </div>
@@ -133,10 +129,12 @@ export default function AdminUsersPage() {
                   </span>
                 </td>
                 <td className="px-5 py-4 text-slate-700">
-                  {u.profile?.college || "—"}
+                  {u.studentProfile?.university ||
+                    u.clientProfile?.organizationName ||
+                    "—"}
                 </td>
                 <td className="px-5 py-4">
-                  {u.isVerifiedStudent ? (
+                  {u.isVerified ? (
                     <span className="text-emerald-700 font-semibold flex items-center gap-1 text-[11px]">
                       <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
                       Verified
@@ -146,21 +144,21 @@ export default function AdminUsersPage() {
                   )}
                 </td>
                 <td className="px-5 py-4">
-                  {u.isBlocked ? (
-                    <span className="px-2 py-0.5 rounded bg-red-100 text-red-800 text-[10px] font-bold">
-                      Suspended
-                    </span>
-                  ) : (
+                  {u.isActive ? (
                     <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold">
                       Active
+                    </span>
+                  ) : (
+                    <span className="px-2 py-0.5 rounded bg-red-100 text-red-800 text-[10px] font-bold">
+                      Deactivated
                     </span>
                   )}
                 </td>
                 <td className="px-5 py-4 text-right">
                   <div className="flex items-center justify-end gap-2">
-                    {u.role === "STUDENT" && (
+                    {u.studentProfile?.id && (
                       <Link
-                        href={`/students/${u.id}`}
+                        href={`/students/${u.studentProfile.id}`}
                         target="_blank"
                         className="p-1.5 text-slate-400 hover:text-emerald-600 rounded-lg"
                         title="View Public Profile"
@@ -171,15 +169,15 @@ export default function AdminUsersPage() {
 
                     {u.role !== "ADMIN" && (
                       <button
-                        onClick={() => handleToggleBlock(u.id, u.isBlocked)}
+                        onClick={() => handleToggleActive(u.id, u.isActive)}
                         disabled={updatingId === u.id}
                         className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
-                          u.isBlocked
-                            ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                            : "bg-red-50 text-red-700 hover:bg-red-100"
+                          u.isActive
+                            ? "bg-red-50 text-red-700 hover:bg-red-100"
+                            : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
                         }`}
                       >
-                        {u.isBlocked ? "Unblock" : "Suspend"}
+                        {u.isActive ? "Deactivate" : "Activate"}
                       </button>
                     )}
                   </div>
@@ -192,4 +190,3 @@ export default function AdminUsersPage() {
     </div>
   );
 }
-

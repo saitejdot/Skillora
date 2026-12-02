@@ -5,30 +5,56 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Palette,
-  Code,
   Video,
-  Camera,
-  GraduationCap,
-  Sparkles,
-  PenTool,
-  Calendar,
+  Code,
   Share2,
+  PenTool,
+  Sparkles,
+  Music,
+  Briefcase,
+  IndianRupee,
+  Camera,
+  LucideIcon,
 } from "lucide-react";
 
-export const DEFAULT_CATEGORIES = [
-  { name: "Graphic Design", slug: "graphic-design", icon: Palette },
-  { name: "Programming & Tech", slug: "programming-development", icon: Code },
-  { name: "Video Editing", slug: "video-editing", icon: Video },
-  { name: "Photography", slug: "photography", icon: Camera },
-  { name: "Tutoring & Academic", slug: "tutoring", icon: GraduationCap },
-  { name: "Content Creation", slug: "content-creation", icon: Sparkles },
-  { name: "Writing & Translation", slug: "writing-translation", icon: PenTool },
-  { name: "Event Support", slug: "event-support", icon: Calendar },
-  { name: "Marketing & Social Media", slug: "marketing-social-media", icon: Share2 },
-];
+const ICON_MAP: Record<string, LucideIcon> = {
+  Palette,
+  Video,
+  Code,
+  Share2,
+  PenTool,
+  Sparkles,
+  Music,
+  Briefcase,
+  IndianRupee,
+  Camera,
+};
+
+interface CategoryNavItem {
+  id: string;
+  name: string;
+  slug: string;
+  icon?: string | null;
+}
 
 export function CategoryNav() {
   const pathname = usePathname();
+  const [categories, setCategories] = useState<CategoryNavItem[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/categories")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.categories) {
+          setCategories(data.categories);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <div className="border-b border-slate-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] hidden md:block">
@@ -42,14 +68,14 @@ export function CategoryNav() {
                 : "border-transparent"
             }`}
           >
-            All Services
+            All Students
           </Link>
-          {DEFAULT_CATEGORIES.map((cat) => {
+          {categories.map((cat) => {
             const isActive = pathname === `/categories/${cat.slug}`;
-            const Icon = cat.icon;
+            const Icon = (cat.icon && ICON_MAP[cat.icon]) || Sparkles;
             return (
               <Link
-                key={cat.slug}
+                key={cat.id}
                 href={`/categories/${cat.slug}`}
                 className={`flex items-center gap-1.5 whitespace-nowrap transition-colors hover:text-emerald-600 py-1 border-b-2 ${
                   isActive
@@ -67,4 +93,3 @@ export function CategoryNav() {
     </div>
   );
 }
-

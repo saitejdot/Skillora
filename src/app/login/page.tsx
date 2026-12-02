@@ -59,7 +59,7 @@ function LoginForm() {
         </Link>
         <h2 className="text-xl font-bold text-slate-900">Welcome Back</h2>
         <p className="text-xs text-slate-500 mt-1">
-          Sign in to your Skillora student or buyer account
+          Sign in to your Skillora student or client account
         </p>
       </div>
 
@@ -79,7 +79,7 @@ function LoginForm() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@university.edu"
+            placeholder="you@university.edu.in"
             className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
           />
         </div>
@@ -122,15 +122,15 @@ function LoginForm() {
         </button>
       </form>
 
-      {/* Quick Demo Accounts */}
+      {/* Demo Accounts */}
       <div className="mt-8 pt-6 border-t border-slate-100">
         <span className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2.5 text-center">
-          Demo Testing Accounts
+          Demo Testing Accounts (India)
         </span>
         <div className="grid grid-cols-3 gap-2 text-xs">
           <button
             type="button"
-            onClick={() => handleQuickLogin("alex.rivera@berkeley.edu", "password123")}
+            onClick={() => handleQuickLogin("aarav.sharma@lpu.in", "password123")}
             className="p-2 rounded-lg border border-emerald-200 bg-emerald-50/50 hover:bg-emerald-50 text-emerald-800 font-semibold transition-colors text-center"
           >
             <GraduationCap className="w-4 h-4 mx-auto mb-1 text-emerald-600" />
@@ -138,11 +138,11 @@ function LoginForm() {
           </button>
           <button
             type="button"
-            onClick={() => handleQuickLogin("emily.buyer@gmail.com", "password123")}
+            onClick={() => handleQuickLogin("vikram.malhotra@client.in", "password123")}
             className="p-2 rounded-lg border border-indigo-200 bg-indigo-50/50 hover:bg-indigo-50 text-indigo-800 font-semibold transition-colors text-center"
           >
             <Sparkles className="w-4 h-4 mx-auto mb-1 text-indigo-600" />
-            Buyer
+            Client
           </button>
           <button
             type="button"

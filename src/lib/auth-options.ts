@@ -19,17 +19,24 @@ export const authOptions: NextAuthOptions = {
         try {
           const user = await prisma.user.findUnique({
             where: { email: credentials.email.toLowerCase().trim() },
+            include: {
+              studentProfile: { select: { id: true } },
+              clientProfile: { select: { id: true } },
+            },
           });
 
           if (!user) {
             throw new Error("No account found with this email address.");
           }
 
-          if (user.isBlocked) {
-            throw new Error("This account has been suspended. Please contact support.");
+          if (!user.isActive) {
+            throw new Error("This account has been deactivated. Please contact support.");
           }
 
-          const isPasswordValid = await bcrypt.compare(credentials.password, user.password);
+          const isPasswordValid = await bcrypt.compare(
+            credentials.password,
+            user.passwordHash
+          );
           if (!isPasswordValid) {
             throw new Error("Incorrect password. Please try again.");
           }
@@ -37,11 +44,14 @@ export const authOptions: NextAuthOptions = {
           return {
             id: user.id,
             email: user.email,
-            name: user.name,
+            name: user.fullName,
+            fullName: user.fullName,
             role: user.role,
-            activeMode: user.activeMode,
-            isVerifiedStudent: user.isVerifiedStudent,
+            isVerified: user.isVerified,
+            isActive: user.isActive,
             avatar: user.avatar,
+            studentProfileId: user.studentProfile?.id ?? null,
+            clientProfileId: user.clientProfile?.id ?? null,
           };
         } catch (error: any) {
           throw new Error(error.message || "Authentication failed");
@@ -51,35 +61,49 @@ export const authOptions: NextAuthOptions = {
   ],
   session: {
     strategy: "jwt",
-    maxAge: 30 * 24 * 60 * 60, // 30 days
+    maxAge: 30 * 24 * 60 * 60,
   },
   callbacks: {
     async jwt({ token, user, trigger, session }) {
       if (user) {
         token.id = user.id;
+        token.fullName = user.fullName;
+        token.name = user.fullName;
         token.role = user.role;
-        token.activeMode = user.activeMode;
-        token.isVerifiedStudent = user.isVerifiedStudent;
+        token.isVerified = user.isVerified;
+        token.isActive = user.isActive;
         token.avatar = user.avatar;
+        token.studentProfileId = user.studentProfileId;
+        token.clientProfileId = user.clientProfileId;
       }
 
-      // Handle session updates (e.g., when switching activeMode from client)
       if (trigger === "update" && session) {
-        if (session.activeMode) token.activeMode = session.activeMode;
-        if (session.name) token.name = session.name;
+        if (session.fullName || session.name) {
+          const updatedName = session.fullName || session.name;
+          token.fullName = updatedName;
+          token.name = updatedName;
+        }
         if (session.avatar !== undefined) token.avatar = session.avatar;
-        if (session.isVerifiedStudent !== undefined) token.isVerifiedStudent = session.isVerifiedStudent;
+        if (session.isVerified !== undefined) token.isVerified = session.isVerified;
+        if (session.studentProfileId !== undefined)
+          token.studentProfileId = session.studentProfileId;
+        if (session.clientProfileId !== undefined)
+          token.clientProfileId = session.clientProfileId;
       }
 
       return token;
     },
     async session({ session, token }) {
       if (token && session.user) {
-        session.user.id = token.id as string;
-        session.user.role = token.role as "STUDENT" | "CUSTOMER" | "ADMIN";
-        session.user.activeMode = token.activeMode as "STUDENT" | "CUSTOMER";
-        session.user.isVerifiedStudent = Boolean(token.isVerifiedStudent);
-        session.user.avatar = token.avatar as string | null;
+        session.user.id = token.id;
+        session.user.name = token.fullName;
+        session.user.fullName = token.fullName;
+        session.user.role = token.role;
+        session.user.isVerified = Boolean(token.isVerified);
+        session.user.isActive = Boolean(token.isActive);
+        session.user.avatar = token.avatar ?? null;
+        session.user.studentProfileId = token.studentProfileId ?? null;
+        session.user.clientProfileId = token.clientProfileId ?? null;
       }
       return session;
     },
@@ -87,6 +111,5 @@ export const authOptions: NextAuthOptions = {
   pages: {
     signIn: "/login",
   },
-  secret: process.env.NEXTAUTH_SECRET || "skillora-super-secret-key-development-2026-secure-jwt",
+  secret: process.env.NEXTAUTH_SECRET,
 };
-

@@ -1,35 +1,61 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { requireStudent } from "@/lib/auth";
 import { verificationSchema } from "@/lib/validations";
+
+export const dynamic = "force-dynamic";
+
+export async function GET() {
+  try {
+    const user = await requireStudent();
+    const requests = await prisma.studentVerification.findMany({
+      where: { userId: user.id },
+      orderBy: { createdAt: "desc" },
+    });
+    return NextResponse.json({ requests });
+  } catch (error: any) {
+    const status = error.message?.includes("Forbidden")
+      ? 403
+      : error.message === "Unauthorized"
+      ? 401
+      : 500;
+    return NextResponse.json({ error: error.message }, { status });
+  }
+}
 
 export async function POST(req: Request) {
   try {
-    const user = await getCurrentUser();
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
+    const user = await requireStudent();
     const body = await req.json();
     const result = verificationSchema.safeParse(body);
 
     if (!result.success) {
       return NextResponse.json(
-        { error: result.error.errors[0]?.message || "Validation failed" },
+        { error: result.error.issues[0]?.message || "Validation failed" },
         { status: 400 }
       );
     }
 
     const { college, studentIdNumber, idCardUrl } = result.data;
 
-    // Create verification request and update user status to PENDING
+    const existingPending = await prisma.studentVerification.findFirst({
+      where: { userId: user.id, status: "PENDING" },
+    });
+
+    if (existingPending) {
+      return NextResponse.json(
+        { error: "You already have a pending verification request under review." },
+        { status: 400 }
+      );
+    }
+
     const verification = await prisma.$transaction(async (tx) => {
-      const req = await tx.studentVerification.create({
+      const ver = await tx.studentVerification.create({
         data: {
           userId: user.id,
-          college,
-          studentIdNumber,
-          idCardUrl,
+          college: college.trim(),
+          studentIdNumber: studentIdNumber.trim(),
+          idCardUrl: idCardUrl.trim(),
           status: "PENDING",
         },
       });
@@ -39,22 +65,25 @@ export async function POST(req: Request) {
         data: { verificationStatus: "PENDING" },
       });
 
-      return req;
+      return ver;
     });
 
     return NextResponse.json(
       {
-        message: "Verification request submitted for admin review.",
+        message: "Verification request submitted for admin approval.",
         verification,
       },
       { status: 201 }
     );
   } catch (error: any) {
-    console.error("Verification submit error:", error);
+    const status = error.message?.includes("Forbidden")
+      ? 403
+      : error.message === "Unauthorized"
+      ? 401
+      : 500;
     return NextResponse.json(
       { error: error.message || "Failed to submit verification request" },
-      { status: 500 }
+      { status }
     );
   }
 }
-

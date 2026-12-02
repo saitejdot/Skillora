@@ -8,7 +8,6 @@ import {
   ExternalLink,
   Loader2,
   GraduationCap,
-  AlertCircle,
 } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 
@@ -16,8 +15,6 @@ export default function AdminVerificationsPage() {
   const [verifications, setVerifications] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [processingId, setProcessingId] = useState<string | null>(null);
-  const [adminNote, setAdminNote] = useState("");
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
   const fetchVerifications = async () => {
     try {
@@ -37,25 +34,21 @@ export default function AdminVerificationsPage() {
     fetchVerifications();
   }, []);
 
-  const handleAction = async (verificationId: string, action: "APPROVE" | "REJECT") => {
+  const handleAction = async (
+    verificationId: string,
+    action: "APPROVE" | "REJECT"
+  ) => {
     setProcessingId(verificationId);
     try {
       const res = await fetch("/api/admin/verifications", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          verificationId,
-          action,
-          adminNote: adminNote.trim() || undefined,
-        }),
+        body: JSON.stringify({ verificationId, action }),
       });
 
       if (res.ok) {
-        setAdminNote("");
         fetchVerifications();
       }
-    } catch (err) {
-      console.error(err);
     } finally {
       setProcessingId(null);
     }
@@ -77,7 +70,7 @@ export default function AdminVerificationsPage() {
           Student Campus Verifications
         </h1>
         <p className="text-xs text-slate-500 mt-1">
-          Review official student ID cards to grant the verified badge.
+          Review Indian university student ID submissions to grant the verified badge.
         </p>
       </div>
 
@@ -87,9 +80,6 @@ export default function AdminVerificationsPage() {
           <h3 className="text-base font-bold text-slate-800">
             No verification requests submitted yet
           </h3>
-          <p className="text-xs text-slate-500 mt-1">
-            When students upload their campus ID cards, they will appear in this approval queue.
-          </p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -101,13 +91,13 @@ export default function AdminVerificationsPage() {
               <div className="flex items-start gap-4">
                 <Avatar
                   src={ver.user.avatar}
-                  fallback={ver.user.name}
+                  fallback={ver.user.fullName}
                   size="lg"
                 />
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-bold text-slate-900">
-                      {ver.user.name}
+                      {ver.user.fullName}
                     </span>
                     <span
                       className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
@@ -130,16 +120,9 @@ export default function AdminVerificationsPage() {
                     <span>•</span>
                     <span>Student ID: {ver.studentIdNumber}</span>
                   </div>
-
-                  {ver.adminNote && (
-                    <p className="text-[11px] text-slate-400 italic pt-1">
-                      Note: {ver.adminNote}
-                    </p>
-                  )}
                 </div>
               </div>
 
-              {/* ID Proof Image & Actions */}
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 self-end md:self-auto">
                 {ver.idCardUrl && (
                   <a
@@ -158,7 +141,7 @@ export default function AdminVerificationsPage() {
                     <button
                       disabled={processingId === ver.id}
                       onClick={() => handleAction(ver.id, "REJECT")}
-                      className="px-3.5 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold transition-colors flex items-center gap-1"
+                      className="px-3.5 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold flex items-center gap-1"
                     >
                       <X className="w-3.5 h-3.5" />
                       <span>Reject</span>
@@ -166,7 +149,7 @@ export default function AdminVerificationsPage() {
                     <button
                       disabled={processingId === ver.id}
                       onClick={() => handleAction(ver.id, "APPROVE")}
-                      className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors shadow-sm flex items-center gap-1"
+                      className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center gap-1"
                     >
                       {processingId === ver.id ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -185,4 +168,3 @@ export default function AdminVerificationsPage() {
     </div>
   );
 }
-

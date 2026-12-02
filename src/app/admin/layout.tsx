@@ -2,12 +2,11 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import {
   ShieldAlert,
   Users,
-  Briefcase,
   Layers,
   ShieldCheck,
   LayoutDashboard,
@@ -15,6 +14,8 @@ import {
   Menu,
   X,
   ArrowLeft,
+  Sparkles,
+  FileText,
 } from "lucide-react";
 
 export default function AdminLayout({
@@ -24,7 +25,6 @@ export default function AdminLayout({
 }) {
   const { data: session, status } = useSession();
   const pathname = usePathname();
-  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   if (status === "loading") {
@@ -41,7 +41,7 @@ export default function AdminLayout({
         <ShieldAlert className="w-12 h-12 text-red-500 mx-auto" />
         <h1 className="text-xl font-bold text-slate-900">Access Restricted</h1>
         <p className="text-xs text-slate-500">
-          This portal requires Skillora administrative privileges. Please log in with an administrator account (e.g. admin@skillora.edu).
+          This portal requires Skillora administrative privileges. Please sign in with an administrator account (e.g. admin@skillora.edu).
         </p>
         <Link
           href="/login"
@@ -57,13 +57,13 @@ export default function AdminLayout({
     { label: "Platform Overview", href: "/admin", icon: LayoutDashboard },
     { label: "Student Verifications", href: "/admin/verifications", icon: ShieldCheck },
     { label: "User Management", href: "/admin/users", icon: Users },
-    { label: "Service Listings", href: "/admin/services", icon: Briefcase },
-    { label: "Category Taxonomy", href: "/admin/categories", icon: Layers },
+    { label: "Categories & Subcategories", href: "/admin/categories", icon: Layers },
+    { label: "Skills Taxonomy", href: "/admin/skills", icon: Sparkles },
+    { label: "Request Rooms & Reports", href: "/admin/requests", icon: FileText },
   ];
 
   return (
     <div className="min-h-screen bg-slate-100/60 flex flex-col md:flex-row">
-      {/* Mobile Top Header */}
       <div className="md:hidden bg-slate-900 text-white p-4 flex items-center justify-between">
         <span className="font-bold text-sm flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-emerald-400" />
@@ -77,7 +77,6 @@ export default function AdminLayout({
         </button>
       </div>
 
-      {/* Admin Sidebar */}
       <aside
         className={`${
           mobileOpen ? "block" : "hidden"
@@ -106,13 +105,13 @@ export default function AdminLayout({
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors ${
+                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                   isActive
                     ? "bg-emerald-600 text-white shadow-sm"
                     : "text-slate-400 hover:bg-slate-800 hover:text-white"
                 }`}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className="w-4 h-4 shrink-0" />
                 <span>{item.label}</span>
               </Link>
             );
@@ -130,11 +129,9 @@ export default function AdminLayout({
         </div>
       </aside>
 
-      {/* Admin Main Body */}
-      <main className="flex-1 p-4 sm:p-8 max-w-6xl mx-auto w-full">
+      <main className="flex-1 p-4 sm:p-8 lg:p-10 max-w-6xl w-full mx-auto">
         {children}
       </main>
     </div>
   );
 }
-

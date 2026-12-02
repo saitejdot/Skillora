@@ -6,10 +6,13 @@ declare module "next-auth" {
       id: string;
       email: string;
       name: string;
-      role: "STUDENT" | "CUSTOMER" | "ADMIN";
-      activeMode: "STUDENT" | "CUSTOMER";
-      isVerifiedStudent: boolean;
+      fullName: string;
+      role: "STUDENT" | "CLIENT" | "ADMIN";
+      isVerified: boolean;
+      isActive: boolean;
       avatar?: string | null;
+      studentProfileId?: string | null;
+      clientProfileId?: string | null;
     } & DefaultSession["user"];
   }
 
@@ -17,20 +20,25 @@ declare module "next-auth" {
     id: string;
     email: string;
     name: string;
-    role: "STUDENT" | "CUSTOMER" | "ADMIN";
-    activeMode: "STUDENT" | "CUSTOMER";
-    isVerifiedStudent: boolean;
+    fullName: string;
+    role: "STUDENT" | "CLIENT" | "ADMIN";
+    isVerified: boolean;
+    isActive: boolean;
     avatar?: string | null;
+    studentProfileId?: string | null;
+    clientProfileId?: string | null;
   }
 }
 
 declare module "next-auth/jwt" {
   interface JWT {
     id: string;
-    role: "STUDENT" | "CUSTOMER" | "ADMIN";
-    activeMode: "STUDENT" | "CUSTOMER";
-    isVerifiedStudent: boolean;
+    fullName: string;
+    role: "STUDENT" | "CLIENT" | "ADMIN";
+    isVerified: boolean;
+    isActive: boolean;
     avatar?: string | null;
+    studentProfileId?: string | null;
+    clientProfileId?: string | null;
   }
 }
-

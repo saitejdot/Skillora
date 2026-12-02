@@ -1,11 +1,18 @@
 import { z } from "zod";
 
 export const registerSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
+  fullName: z.string().min(2, "Full name must be at least 2 characters"),
   email: z.string().email("Please enter a valid email address"),
   password: z.string().min(6, "Password must be at least 6 characters"),
-  role: z.enum(["STUDENT", "CUSTOMER"]).default("CUSTOMER"),
-  college: z.string().optional(),
+  phone: z
+    .string()
+    .min(10, "Please enter a valid 10-digit mobile number")
+    .max(20, "Phone number is too long")
+    .optional()
+    .or(z.literal("")),
+  role: z.enum(["STUDENT", "CLIENT"]).default("CLIENT"),
+  university: z.string().optional(),
+  organizationName: z.string().optional(),
 });
 
 export const loginSchema = z.object({
@@ -13,54 +20,100 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Password is required"),
 });
 
-export const profileSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  bio: z.string().max(500, "Bio cannot exceed 500 characters").optional().nullable(),
-  college: z.string().optional().nullable(),
-  degree: z.string().optional().nullable(),
-  academicYear: z.string().optional().nullable(),
+export const studentProfileSchema = z.object({
+  fullName: z.string().min(2, "Full name must be at least 2 characters"),
+  phone: z.string().max(20).optional().nullable(),
+  bio: z.string().max(1000, "Biography cannot exceed 1000 characters").optional().nullable(),
+  university: z.string().max(150).optional().nullable(),
+  degree: z.string().max(150).optional().nullable(),
+  department: z.string().max(150).optional().nullable(),
+  graduationYear: z.coerce.number().int().min(2000).max(2035).optional().nullable(),
+  profileImageUrl: z.string().url("Invalid image URL").optional().or(z.literal("")).nullable(),
+  portfolioUrl: z.string().url("Invalid portfolio URL").optional().or(z.literal("")).nullable(),
+  experience: z.string().max(2000).optional().nullable(),
   githubUrl: z.string().url("Invalid GitHub URL").optional().or(z.literal("")).nullable(),
   linkedinUrl: z.string().url("Invalid LinkedIn URL").optional().or(z.literal("")).nullable(),
-  websiteUrl: z.string().url("Invalid Website URL").optional().or(z.literal("")).nullable(),
+  isPublic: z.boolean().optional(),
   skills: z.array(z.string()).optional(),
 });
 
-export const serviceSchema = z.object({
-  title: z.string().min(10, "Title must be at least 10 characters").max(100, "Title cannot exceed 100 characters"),
-  description: z.string().min(50, "Description must be at least 50 characters"),
+export const clientProfileSchema = z.object({
+  fullName: z.string().min(2, "Full name must be at least 2 characters"),
+  phone: z.string().min(10, "Valid mobile number is required").max(20).optional().nullable(),
+  organizationName: z.string().max(150).optional().nullable(),
+  bio: z.string().max(1000).optional().nullable(),
+  website: z.string().url("Invalid website URL").optional().or(z.literal("")).nullable(),
+  profileImageUrl: z.string().url("Invalid image URL").optional().or(z.literal("")).nullable(),
+});
+
+export const studentServiceSchema = z.object({
+  subcategoryId: z.string().min(1, "Please select a subcategory"),
+  title: z.string().max(120).optional().nullable(),
+  description: z.string().min(20, "Service description must be at least 20 characters"),
+  startingPrice: z.coerce
+    .number()
+    .min(100, "Minimum starting price is ₹100")
+    .max(500000, "Maximum price is ₹5,00,000")
+    .optional()
+    .nullable(),
+  isActive: z.boolean().optional(),
+});
+
+export const requestRoomMediaInputSchema = z.object({
+  fileName: z.string().min(1),
+  storageKey: z.string().min(1),
+  mimeType: z.string().min(1),
+  mediaType: z.enum(["IMAGE", "VIDEO", "DOCUMENT", "OTHER"]),
+  sizeBytes: z.number().int().positive(),
+  durationSeconds: z.number().int().nonnegative().optional().nullable(),
+});
+
+export const requestRoomSchema = z.object({
+  title: z.string().min(8, "Title must be at least 8 characters").max(150),
   categoryId: z.string().min(1, "Please select a category"),
-  price: z.coerce.number().min(5, "Minimum price is $5").max(10000, "Maximum price is $10,000"),
-  deliveryDays: z.coerce.number().min(1, "Delivery must be at least 1 day").max(90, "Delivery cannot exceed 90 days"),
-  tags: z.array(z.string()).min(1, "Add at least 1 tag").max(5, "Maximum 5 tags"),
-  imageUrls: z.array(z.string().url()).min(1, "At least one service image is required"),
+  subcategoryId: z.string().min(1, "Please select a subcategory"),
+  description: z.string().min(20, "Work description must be at least 20 characters"),
+  detailedRequirements: z.string().min(20, "Detailed requirements must be at least 20 characters"),
+  maxBudget: z.coerce
+    .number()
+    .min(100, "Minimum budget is ₹100")
+    .max(10000000, "Budget exceeds allowed limit"),
+  workDeadline: z.string().min(1, "Work deadline is required"),
+  proposalDeadline: z.string().min(1, "Proposal deadline is required"),
+  participationMode: z.enum(["ALL_PROVIDERS", "DYNAMIC_SELECTION"]),
+  requiredSkills: z.array(z.string()).optional().default([]),
+  referenceLinks: z.array(z.string().url("Invalid reference link")).optional().default([]),
+  selectedStudentProfileIds: z.array(z.string()).optional().default([]),
+  media: z.array(requestRoomMediaInputSchema).optional().default([]),
 });
 
-export const orderRequestSchema = z.object({
-  serviceId: z.string().min(1, "Service ID is required"),
-  requirements: z.string().min(20, "Please describe your project requirements in at least 20 characters"),
-  attachmentUrls: z.array(z.string().url()).optional().default([]),
-  deadline: z.string().optional(),
+export const proposalAttachmentInputSchema = z.object({
+  fileName: z.string().min(1),
+  storageKey: z.string().min(1),
+  mimeType: z.string().min(1),
+  sizeBytes: z.number().int().positive(),
+  type: z.enum(["PORTFOLIO", "DOCUMENT", "DEMO_VIDEO", "OTHER"]),
 });
 
-export const orderStatusSchema = z.object({
-  status: z.enum(["ACCEPTED", "REJECTED", "CANCELLED"]),
-  reason: z.string().optional(),
-});
-
-export const deliverySchema = z.object({
-  message: z.string().min(10, "Delivery note must be at least 10 characters"),
-  fileUrls: z.array(z.string().url()).min(1, "Please provide at least one link or file URL for your delivered work"),
-});
-
-export const reviewSchema = z.object({
-  orderId: z.string().min(1, "Order ID is required"),
-  rating: z.number().int().min(1).max(5),
-  comment: z.string().min(10, "Review must be at least 10 characters").max(1000, "Review cannot exceed 1000 characters"),
+export const proposalSchema = z.object({
+  proposedIdea: z.string().min(20, "Proposed idea must be at least 20 characters"),
+  approach: z.string().min(20, "Proposed approach must be at least 20 characters"),
+  quotation: z.coerce
+    .number()
+    .min(100, "Quotation must be at least ₹100")
+    .max(10000000, "Quotation exceeds allowed limit"),
+  estimatedDurationDays: z.coerce
+    .number()
+    .int()
+    .min(1, "Duration must be at least 1 day")
+    .max(365, "Duration cannot exceed 365 days"),
+  portfolioLinks: z.array(z.string().url("Invalid portfolio URL")).optional().default([]),
+  attachments: z.array(proposalAttachmentInputSchema).optional().default([]),
 });
 
 export const verificationSchema = z.object({
-  college: z.string().min(2, "College name is required"),
-  studentIdNumber: z.string().min(2, "Student ID/Roll number is required"),
+  college: z.string().min(2, "University / college name is required"),
+  studentIdNumber: z.string().min(2, "Student ID / Roll number is required"),
   idCardUrl: z.string().url("Valid College ID card image link is required"),
 });
 
@@ -68,6 +121,13 @@ export const categorySchema = z.object({
   name: z.string().min(2, "Category name must be at least 2 characters"),
   description: z.string().optional(),
   icon: z.string().optional(),
-  displayOrder: z.coerce.number().default(0),
+  sortOrder: z.coerce.number().int().default(0),
+  isActive: z.boolean().optional(),
 });
 
+export const subcategorySchema = z.object({
+  categoryId: z.string().min(1, "Category ID is required"),
+  name: z.string().min(2, "Subcategory name must be at least 2 characters"),
+  description: z.string().optional(),
+  isActive: z.boolean().optional(),
+});

@@ -6,21 +6,19 @@ import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import {
   LayoutDashboard,
-  Package,
-  PlusCircle,
+  Compass,
+  FileText,
   Briefcase,
-  Star,
   User,
   Settings,
-  Heart,
-  FileText,
+  PlusCircle,
   ShieldCheck,
   Menu,
   X,
   Loader2,
   FolderGit2,
+  Users,
 } from "lucide-react";
-import { ModeToggle } from "@/components/layout/mode-toggle";
 import { Avatar } from "@/components/ui/avatar";
 
 export default function DashboardLayout({
@@ -48,44 +46,55 @@ export default function DashboardLayout({
     return null;
   }
 
-  const isStudentMode = session.user.activeMode === "STUDENT";
+  const role = session.user.role;
+  const isStudent = role === "STUDENT";
+  const isClient = role === "CLIENT";
 
   const studentNavItems = [
-    { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
-    { label: "Manage Orders", href: "/dashboard/orders", icon: Package },
-    { label: "My Services", href: "/dashboard/services", icon: Briefcase },
-    { label: "Create Service", href: "/dashboard/services/new", icon: PlusCircle },
+    { label: "Overview", href: "/dashboard/student", icon: LayoutDashboard },
+    { label: "Discover Requests", href: "/dashboard/student/requests", icon: Compass },
+    { label: "My Proposals", href: "/dashboard/student/proposals", icon: FileText },
+    { label: "Services Offered", href: "/dashboard/student/services", icon: Briefcase },
     { label: "Portfolio", href: "/dashboard/portfolio", icon: FolderGit2 },
-    { label: "Reviews", href: "/dashboard/reviews", icon: Star },
-    { label: "Profile & Verification", href: "/dashboard/profile", icon: User },
+    { label: "Profile & Verification", href: "/dashboard/student/profile", icon: User },
     { label: "Settings", href: "/dashboard/settings", icon: Settings },
   ];
 
-  const customerNavItems = [
-    { label: "Overview & Requests", href: "/dashboard/requests", icon: FileText },
-    { label: "My Orders", href: "/dashboard/orders", icon: Package },
-    { label: "Saved Services", href: "/dashboard/saved", icon: Heart },
-    { label: "Profile Settings", href: "/dashboard/profile", icon: User },
+  const clientNavItems = [
+    { label: "Overview", href: "/dashboard/client", icon: LayoutDashboard },
+    { label: "My Request Rooms", href: "/dashboard/client/requests", icon: FileText },
+    { label: "Create Request Room", href: "/dashboard/client/requests/new", icon: PlusCircle },
+    { label: "Browse Students", href: "/explore", icon: Users },
+    { label: "Client Profile", href: "/dashboard/client/profile", icon: User },
     { label: "Settings", href: "/dashboard/settings", icon: Settings },
   ];
 
-  const currentNavItems = isStudentMode ? studentNavItems : customerNavItems;
+  const adminNavItems = [
+    { label: "Admin Console", href: "/admin", icon: ShieldCheck },
+    { label: "Settings", href: "/dashboard/settings", icon: Settings },
+  ];
+
+  const currentNavItems = isStudent
+    ? studentNavItems
+    : isClient
+    ? clientNavItems
+    : adminNavItems;
 
   return (
     <div className="min-h-screen bg-slate-50/60 flex flex-col md:flex-row">
-      {/* Mobile Sidebar Toggle Header */}
+      {/* Mobile Sidebar Header */}
       <div className="md:hidden bg-white border-b border-slate-200 p-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Avatar
             src={session.user.avatar}
-            fallback={session.user.name}
+            fallback={session.user.fullName || session.user.name || "U"}
             size="sm"
           />
           <div className="text-xs">
-            <p className="font-bold text-slate-900">{session.user.name}</p>
-            <p className="text-[10px] text-slate-500 capitalize">
-              {isStudentMode ? "Student Mode" : "Buyer Mode"}
+            <p className="font-bold text-slate-900">
+              {session.user.fullName || session.user.name}
             </p>
+            <p className="text-[10px] text-slate-500">{role} Workspace</p>
           </div>
         </div>
         <button
@@ -96,35 +105,36 @@ export default function DashboardLayout({
         </button>
       </div>
 
-      {/* Sidebar Navigation */}
+      {/* Sidebar */}
       <aside
         className={`${
           mobileSidebarOpen ? "block" : "hidden"
         } md:block w-full md:w-64 bg-white border-r border-slate-200 shrink-0 min-h-[calc(100vh-4rem)] p-4 space-y-6`}
       >
-        {/* User Card & Mode Switcher */}
-        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
           <div className="flex items-center gap-3">
             <Avatar
               src={session.user.avatar}
-              fallback={session.user.name}
+              fallback={session.user.fullName || session.user.name || "U"}
               size="md"
             />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-bold text-slate-900 truncate">
-                {session.user.name}
+                {session.user.fullName || session.user.name}
               </p>
               <div className="flex items-center gap-1 mt-0.5">
                 <span
-                  className={`text-[10px] font-bold px-1.5 py-0.2 rounded ${
-                    isStudentMode
+                  className={`text-[10px] font-bold px-2 py-0.5 rounded ${
+                    isStudent
                       ? "bg-emerald-100 text-emerald-800"
-                      : "bg-indigo-100 text-indigo-800"
+                      : isClient
+                      ? "bg-indigo-100 text-indigo-800"
+                      : "bg-purple-100 text-purple-800"
                   }`}
                 >
-                  {isStudentMode ? "Student" : "Buyer"}
+                  {role}
                 </span>
-                {session.user.isVerifiedStudent && (
+                {isStudent && session.user.isVerified && (
                   <span className="text-[10px] text-emerald-700 font-semibold flex items-center gap-0.5">
                     <ShieldCheck className="w-3 h-3 text-emerald-600" />
                   </span>
@@ -132,17 +142,16 @@ export default function DashboardLayout({
               </div>
             </div>
           </div>
-
-          <div className="pt-2 border-t border-slate-200">
-            <ModeToggle />
-          </div>
         </div>
 
-        {/* Navigation Items */}
         <nav className="space-y-1">
           {currentNavItems.map((item) => {
             const Icon = item.icon;
-            const isActive = pathname === item.href;
+            const isActive =
+              pathname === item.href ||
+              (item.href !== "/dashboard/student" &&
+                item.href !== "/dashboard/client" &&
+                pathname.startsWith(item.href + "/"));
             return (
               <Link
                 key={item.href}
@@ -162,11 +171,10 @@ export default function DashboardLayout({
         </nav>
       </aside>
 
-      {/* Main Content Area */}
-      <main className="flex-1 p-4 sm:p-8 max-w-6xl mx-auto w-full">
+      {/* Main Content */}
+      <main className="flex-1 p-4 sm:p-8 lg:p-10 max-w-6xl w-full mx-auto">
         {children}
       </main>
     </div>
   );
 }
-

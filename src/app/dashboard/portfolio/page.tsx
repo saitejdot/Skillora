@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Plus, Trash2, ExternalLink, Loader2, FolderGit2 } from "lucide-react";
+import { Plus, Trash2, ExternalLink, Loader2, FolderGit2, Upload } from "lucide-react";
 
 export default function PortfolioPage() {
   const [items, setItems] = useState<any[]>([]);
@@ -12,6 +12,8 @@ export default function PortfolioPage() {
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [projectUrl, setProjectUrl] = useState("");
+  const [sampleStorageKey, setSampleStorageKey] = useState("");
+  const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const fetchPortfolio = async () => {
@@ -32,6 +34,25 @@ export default function PortfolioPage() {
     fetchPortfolio();
   }, []);
 
+  const handleSampleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("scope", "portfolios");
+      const res = await fetch("/api/media/upload", { method: "POST", body: fd });
+      const data = await res.json();
+      if (res.ok) {
+        setSampleStorageKey(data.storageKey);
+      }
+    } finally {
+      setUploading(false);
+      e.target.value = "";
+    }
+  };
+
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
@@ -39,7 +60,13 @@ export default function PortfolioPage() {
       const res = await fetch("/api/user/portfolio", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, description, imageUrl, projectUrl }),
+        body: JSON.stringify({
+          title,
+          description,
+          imageUrl,
+          projectUrl,
+          sampleStorageKey,
+        }),
       });
       if (res.ok) {
         setIsAdding(false);
@@ -47,6 +74,7 @@ export default function PortfolioPage() {
         setDescription("");
         setImageUrl("");
         setProjectUrl("");
+        setSampleStorageKey("");
         fetchPortfolio();
       }
     } catch (err) {
@@ -86,10 +114,10 @@ export default function PortfolioPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Portfolio Showcase
+            Portfolio &amp; Work Samples
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Display your past work, college projects, and client case studies on your public profile.
+            Showcase past projects and work samples on your public student profile and Request Room proposals.
           </p>
         </div>
 
@@ -102,11 +130,10 @@ export default function PortfolioPage() {
         </button>
       </div>
 
-      {/* Add Project Form */}
       {isAdding && (
         <form
           onSubmit={handleCreate}
-          className="p-6 rounded-3xl bg-white border border-slate-200 shadow-md space-y-4 max-w-2xl animate-in fade-in duration-150"
+          className="p-6 rounded-3xl bg-white border border-slate-200 shadow-md space-y-4 max-w-2xl"
         >
           <h3 className="font-bold text-slate-900 text-sm">Add Portfolio Item</h3>
 
@@ -119,7 +146,7 @@ export default function PortfolioPage() {
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. EcoTracker Mobile App"
+              placeholder="e.g. CampusFest Ticket Portal"
               className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
             />
           </div>
@@ -132,7 +159,7 @@ export default function PortfolioPage() {
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Brief summary of technologies used and results achieved..."
+              placeholder="Brief summary of deliverables, stack, and outcomes..."
               className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
             />
           </div>
@@ -146,14 +173,14 @@ export default function PortfolioPage() {
                 type="url"
                 value={imageUrl}
                 onChange={(e) => setImageUrl(e.target.value)}
-                placeholder="https://images.unsplash.com/..."
+                placeholder="https://..."
                 className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
               />
             </div>
 
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                Live URL / GitHub Link
+                Live URL / GitHub / Behance
               </label>
               <input
                 type="url"
@@ -163,6 +190,29 @@ export default function PortfolioPage() {
                 className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
               />
             </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              Optional Work Sample Upload (PDF / Image / Video)
+            </label>
+            <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer">
+              <Upload className="w-3.5 h-3.5 text-emerald-600" />
+              <span>
+                {uploading
+                  ? "Uploading..."
+                  : sampleStorageKey
+                  ? "Sample uploaded!"
+                  : "Upload Work Sample"}
+              </span>
+              <input
+                type="file"
+                accept="image/*,video/mp4,video/webm,.pdf"
+                disabled={uploading}
+                onChange={handleSampleUpload}
+                className="hidden"
+              />
+            </label>
           </div>
 
           <div className="flex justify-end gap-2 pt-2">
@@ -175,7 +225,7 @@ export default function PortfolioPage() {
             </button>
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || uploading}
               className="px-5 py-2 bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-sm hover:bg-emerald-700"
             >
               {saving ? "Saving..." : "Save Project"}
@@ -184,7 +234,6 @@ export default function PortfolioPage() {
         </form>
       )}
 
-      {/* Projects List */}
       {items.length === 0 ? (
         <div className="py-16 text-center rounded-2xl bg-white border border-slate-200 p-8">
           <FolderGit2 className="w-12 h-12 text-slate-300 mx-auto mb-3" />
@@ -192,7 +241,7 @@ export default function PortfolioPage() {
             No portfolio projects added yet
           </h3>
           <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-            Adding sample projects helps clients see the quality of your student work.
+            Adding past projects helps clients compare your work when reviewing Request Room proposals.
           </p>
         </div>
       ) : (
@@ -227,19 +276,32 @@ export default function PortfolioPage() {
               </div>
 
               <div className="p-4 pt-0 border-t border-slate-100 mt-2 flex items-center justify-between">
-                {item.projectUrl ? (
-                  <a
-                    href={item.projectUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 hover:underline"
-                  >
-                    <span>View Link</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                ) : (
-                  <span />
-                )}
+                <div className="flex items-center gap-3">
+                  {item.projectUrl && (
+                    <a
+                      href={item.projectUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 hover:underline"
+                    >
+                      <span>View Link</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                  {item.sampleStorageKey && (
+                    <a
+                      href={`/api/media/access?key=${encodeURIComponent(
+                        item.sampleStorageKey
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline"
+                    >
+                      <span>Sample</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                </div>
                 <button
                   onClick={() => handleDelete(item.id)}
                   className="p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-slate-50"
@@ -255,4 +317,3 @@ export default function PortfolioPage() {
     </div>
   );
 }
-

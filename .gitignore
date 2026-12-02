@@ -8,6 +8,7 @@
 
 # next.js
 /.next/
+/.next-dev/
 /out/
 
 # production
@@ -34,3 +35,4 @@ yarn-error.log*
 next-env.d.ts
 
 .neon
+.private-uploads/

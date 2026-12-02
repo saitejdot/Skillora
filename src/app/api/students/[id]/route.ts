@@ -1,70 +1,95 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(
-  req: Request,
-  { params }: { params: { id: string } }
+  _req: Request,
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = params;
+    const { id } = await params;
 
-    const student = await prisma.user.findUnique({
-      where: { id },
+    // Support lookup by StudentProfile.id OR User.id
+    const studentProfile = await prisma.studentProfile.findFirst({
+      where: {
+        OR: [{ id }, { userId: id }],
+        isPublic: true,
+        user: { isActive: true, role: "STUDENT" },
+      },
       select: {
         id: true,
-        name: true,
-        avatar: true,
-        isVerifiedStudent: true,
-        verificationStatus: true,
+        userId: true,
+        bio: true,
+        university: true,
+        degree: true,
+        department: true,
+        graduationYear: true,
+        profileImageUrl: true,
+        portfolioUrl: true,
+        experience: true,
+        githubUrl: true,
+        linkedinUrl: true,
+        isPublic: true,
         createdAt: true,
-        profile: true,
-        userSkills: {
-          include: {
-            skill: true,
+        // STRICT PRIVACY: email and phone are NEVER returned here
+        user: {
+          select: {
+            id: true,
+            fullName: true,
+            avatar: true,
+            isVerified: true,
+            createdAt: true,
+          },
+        },
+        skills: {
+          include: { skill: { select: { id: true, name: true, slug: true } } },
+        },
+        services: {
+          where: { isActive: true },
+          select: {
+            id: true,
+            title: true,
+            description: true,
+            startingPrice: true,
+            subcategory: {
+              select: {
+                id: true,
+                name: true,
+                slug: true,
+                category: { select: { id: true, name: true, slug: true } },
+              },
+            },
           },
         },
         portfolios: {
           orderBy: { createdAt: "desc" },
-        },
-        services: {
-          where: { status: "ACTIVE" },
-          include: {
-            category: true,
-            images: { orderBy: { isPrimary: "desc" } },
+          select: {
+            id: true,
+            title: true,
+            description: true,
+            imageUrl: true,
+            projectUrl: true,
+            createdAt: true,
           },
-          orderBy: { totalReviews: "desc" },
         },
-        reviewsReceived: {
-          include: {
-            buyer: {
-              select: { id: true, name: true, avatar: true },
-            },
-            service: {
-              select: { title: true, slug: true },
-            },
-          },
-          orderBy: { createdAt: "desc" },
-          take: 30,
+        _count: {
+          select: { acceptances: true },
         },
       },
     });
 
-    if (!student) {
-      return NextResponse.json({ error: "Student not found" }, { status: 404 });
+    if (!studentProfile) {
+      return NextResponse.json({ error: "Student profile not found" }, { status: 404 });
     }
-
-    // Calculate aggregated rating
-    const totalReviews = student.reviewsReceived.length;
-    const avgRating =
-      totalReviews > 0
-        ? student.reviewsReceived.reduce((sum, r) => sum + r.rating, 0) / totalReviews
-        : 5.0;
 
     return NextResponse.json({
       student: {
-        ...student,
-        calculatedRating: Math.round(avgRating * 10) / 10,
-        totalReviewsCount: totalReviews,
+        ...studentProfile,
+        services: studentProfile.services.map((svc) => ({
+          ...svc,
+          startingPrice: svc.startingPrice ? Number(svc.startingPrice) : null,
+        })),
       },
     });
   } catch (error: any) {
@@ -75,4 +100,3 @@ export async function GET(
     );
   }
 }
-
