@@ -5,20 +5,17 @@ import Link from "next/link";
 import {
   Users,
   GraduationCap,
-  ShoppingBag,
-  Briefcase,
-  Package,
+  FileText,
   CheckCircle2,
   ShieldCheck,
   TrendingUp,
   Loader2,
-  ArrowRight,
 } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 
 export default function AdminOverviewPage() {
   const [stats, setStats] = useState<any>(null);
-  const [recentOrders, setRecentOrders] = useState<any[]>([]);
+  const [recentRooms, setRecentRooms] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -28,7 +25,7 @@ export default function AdminOverviewPage() {
         if (res.ok) {
           const data = await res.json();
           setStats(data.stats);
-          setRecentOrders(data.recentOrders || []);
+          setRecentRooms(data.recentRooms || []);
         }
       } catch (err) {
         console.error(err);
@@ -54,18 +51,17 @@ export default function AdminOverviewPage() {
     <div className="space-y-8">
       <div className="pb-4 border-b border-slate-200">
         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-          Marketplace Metrics & Moderation
+          Marketplace Metrics &amp; Moderation
         </h1>
         <p className="text-xs text-slate-500 mt-1">
-          High-level statistics and monitoring across Skillora users, services, and orders.
+          Overview across Skillora students, clients, categories, Request Rooms, and accepted matches.
         </p>
       </div>
 
-      {/* Pending Verifications Alert */}
       {s.pendingVerifications > 0 && (
-        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between">
+        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <ShieldCheck className="w-5 h-5 text-amber-600" />
+            <ShieldCheck className="w-5 h-5 text-amber-600 shrink-0" />
             <div className="text-xs">
               <span className="font-bold text-amber-900">
                 {s.pendingVerifications} Student Verification Requests Awaiting Review
@@ -77,14 +73,13 @@ export default function AdminOverviewPage() {
           </div>
           <Link
             href="/admin/verifications"
-            className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl shadow-sm transition-colors"
+            className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl shadow-sm transition-colors shrink-0"
           >
             Review Queue
           </Link>
         </div>
       )}
 
-      {/* 6 Key Metrics Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
         <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-1">
           <div className="flex items-center justify-between text-slate-400">
@@ -92,102 +87,115 @@ export default function AdminOverviewPage() {
             <span className="text-[10px] font-bold uppercase">Users</span>
           </div>
           <p className="text-3xl font-black text-slate-900">{s.totalUsers || 0}</p>
-          <span className="text-[11px] text-slate-500">Registered Accounts</span>
+          <span className="text-[11px] text-slate-500">
+            {s.totalClients || 0} Clients • {s.totalStudents || 0} Students
+          </span>
         </div>
 
         <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-1">
           <div className="flex items-center justify-between text-slate-400">
             <GraduationCap className="w-4 h-4 text-blue-600" />
-            <span className="text-[10px] font-bold uppercase">Students</span>
+            <span className="text-[10px] font-bold uppercase">Taxonomy</span>
           </div>
-          <p className="text-3xl font-black text-blue-600">{s.totalStudents || 0}</p>
-          <span className="text-[11px] text-slate-500">Service Providers</span>
-        </div>
-
-        <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-1">
-          <div className="flex items-center justify-between text-slate-400">
-            <Briefcase className="w-4 h-4 text-indigo-600" />
-            <span className="text-[10px] font-bold uppercase">Services</span>
-          </div>
-          <p className="text-3xl font-black text-indigo-600">{s.totalServices || 0}</p>
-          <span className="text-[11px] text-slate-500">Published Listings</span>
-        </div>
-
-        <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-1">
-          <div className="flex items-center justify-between text-slate-400">
-            <Package className="w-4 h-4 text-teal-600" />
-            <span className="text-[10px] font-bold uppercase">Orders</span>
-          </div>
-          <p className="text-3xl font-black text-teal-600">{s.totalOrders || 0}</p>
+          <p className="text-3xl font-black text-blue-600">{s.totalCategories || 0}</p>
           <span className="text-[11px] text-slate-500">
-            {s.completedOrders || 0} Completed
+            {s.totalSubcategories || 0} Active Subcategories
+          </span>
+        </div>
+
+        <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-1">
+          <div className="flex items-center justify-between text-slate-400">
+            <FileText className="w-4 h-4 text-indigo-600" />
+            <span className="text-[10px] font-bold uppercase">Request Rooms</span>
+          </div>
+          <p className="text-3xl font-black text-indigo-600">
+            {s.totalRequestRooms || 0}
+          </p>
+          <span className="text-[11px] text-slate-500">
+            {s.openRequestRooms || 0} Open Now
+          </span>
+        </div>
+
+        <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-1">
+          <div className="flex items-center justify-between text-slate-400">
+            <CheckCircle2 className="w-4 h-4 text-teal-600" />
+            <span className="text-[10px] font-bold uppercase">Matches</span>
+          </div>
+          <p className="text-3xl font-black text-teal-600">
+            {s.acceptedMatches || 0}
+          </p>
+          <span className="text-[11px] text-slate-500">
+            Out of {s.totalProposals || 0} Proposals
           </span>
         </div>
       </div>
 
-      {/* Platform Volume Highlight */}
+      {/* Accepted Volume INR */}
       <div className="p-6 rounded-3xl bg-gradient-to-r from-slate-900 to-slate-800 text-white shadow-md flex items-center justify-between">
         <div>
           <span className="text-xs uppercase font-bold text-emerald-400 tracking-wider">
-            Completed Platform Volume (GMV)
+            Accepted Proposal Volume (INR)
           </span>
           <p className="text-3xl sm:text-4xl font-black tracking-tight mt-1">
-            {formatPrice(s.totalVolume || 0)}
+            {formatPrice(s.acceptedVolumeINR || 0)}
           </p>
           <p className="text-xs text-slate-400 mt-1">
-            Total completed order value generated by student providers.
+            Cumulative value of matched student Request Room proposals.
           </p>
         </div>
         <TrendingUp className="w-12 h-12 text-emerald-500/40 hidden sm:block" />
       </div>
 
-      {/* Recent Orders Table */}
+      {/* Recent Request Rooms */}
       <div className="space-y-4">
-        <h2 className="text-lg font-bold text-slate-900">
-          Recent Platform Transactions
-        </h2>
-        {recentOrders.length === 0 ? (
+        <h2 className="text-lg font-bold text-slate-900">Recent Request Rooms</h2>
+        {recentRooms.length === 0 ? (
           <div className="py-12 text-center rounded-2xl bg-white border border-slate-200 text-slate-400 text-xs">
-            No orders processed yet.
+            No Request Rooms created yet.
           </div>
         ) : (
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px]">
                 <tr>
-                  <th className="px-5 py-3.5">Order</th>
-                  <th className="px-5 py-3.5">Buyer</th>
-                  <th className="px-5 py-3.5">Student</th>
-                  <th className="px-5 py-3.5">Amount</th>
+                  <th className="px-5 py-3.5">Title</th>
+                  <th className="px-5 py-3.5">Category</th>
+                  <th className="px-5 py-3.5">Client</th>
+                  <th className="px-5 py-3.5">Max Budget</th>
+                  <th className="px-5 py-3.5">Proposals</th>
                   <th className="px-5 py-3.5">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {recentOrders.map((ord) => (
-                  <tr key={ord.id} className="hover:bg-slate-50">
-                    <td className="px-5 py-3.5 font-mono font-bold text-slate-800">
-                      #{ord.orderNumber}
+                {recentRooms.map((room) => (
+                  <tr key={room.id} className="hover:bg-slate-50">
+                    <td className="px-5 py-3.5 font-bold text-slate-900 max-w-xs truncate">
+                      {room.title}
+                    </td>
+                    <td className="px-5 py-3.5 text-slate-600">
+                      {room.category?.name} • {room.subcategory?.name}
                     </td>
                     <td className="px-5 py-3.5 font-medium text-slate-900">
-                      {ord.buyer.name}
-                    </td>
-                    <td className="px-5 py-3.5 font-medium text-slate-900">
-                      {ord.student.name}
+                      {room.clientProfile?.organizationName ||
+                        room.clientProfile?.user?.fullName}
                     </td>
                     <td className="px-5 py-3.5 font-black text-slate-900">
-                      {formatPrice(ord.price)}
+                      {formatPrice(room.maxBudget)}
+                    </td>
+                    <td className="px-5 py-3.5 text-slate-600">
+                      {room._count?.proposals || 0}
                     </td>
                     <td className="px-5 py-3.5">
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                          ord.status === "COMPLETED"
+                          room.status === "ACCEPTED"
                             ? "bg-emerald-100 text-emerald-800"
-                            : ord.status === "PENDING"
+                            : room.status === "OPEN"
                             ? "bg-amber-100 text-amber-800"
-                            : "bg-indigo-100 text-indigo-800"
+                            : "bg-slate-100 text-slate-700"
                         }`}
                       >
-                        {ord.status}
+                        {room.status}
                       </span>
                     </td>
                   </tr>
@@ -200,4 +208,3 @@ export default function AdminOverviewPage() {
     </div>
   );
 }
-

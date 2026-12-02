@@ -1,183 +1,93 @@
-# Skillora — College Student Freelance Marketplace
+# Skillora — Student Freelance Request Room Marketplace
 
 > **Tagline:** *Your skills. Your opportunities. Your marketplace.*
 
-Skillora is a modern full-stack web marketplace inspired by Fiverr, connecting talented university and college students with customers seeking affordable, high-quality digital services (graphic design, software development, video editing, photography, tutoring, writing, and event support).
+Skillora is a full-stack Indian college student freelance marketplace built with Next.js App Router, PostgreSQL, Prisma ORM, and Auth.js (NextAuth). Clients browse verified university talent across 10 categories, create private **Request Rooms** in **Indian Rupees (₹ INR)**, compare confidential student proposals, select one provider, and unlock direct email and mobile contact information.
 
 ---
 
-## 🌟 Key Features
+## Key Architecture & Workflows
 
-### 1. Dual Mode System (Fiverr-Inspired)
-- **One Account, Dual Identities:** Any registered user can switch seamlessly between **Student (Provider)** and **Customer (Buyer)** modes without having to create multiple accounts.
-- Mode-aware navigation bar, dashboard sidebar, and context-dependent actions.
+### 1. Request Room Workflow (Core Feature)
+- **Browse Talent & Categories:** Clients explore 10 primary categories and dynamic PostgreSQL-backed subcategories, inspect student profiles, skills, offered services, and past portfolios.
+- **Create Request Room:** Clients publish a project brief with category, subcategory, ₹ INR max budget, proposal deadline, work deadline, required skills, reference links, and private reference files/videos.
+- **Two Participation Modes:**
+  - **All Service Providers (`ALL_PROVIDERS`):** Open to any active student offering the Request Room's selected subcategory.
+  - **Dynamic Selection (`DYNAMIC_SELECTION`):** Client browses matching student cards and invites specific students. Unselected students are blocked at the API level.
 
-### 2. Comprehensive Marketplace & Discovery
-- **Fiverr-Style Navbar & Category Carousel:** Explore 9 campus service categories (Graphic Design, Programming & Tech, Video Editing, Photography, Tutoring, Content Creation, Writing & Translation, Event Support, Marketing).
-- **Advanced Explore Page:** Full-text search, filter by category, budget range slider, minimum rating filter (4.0+, 4.5+), and sorting (Popular, Rating, Price Low to High, Price High to Low, Newest).
-- **Service Details Page:** Image gallery, clear fixed-price pricing card, estimated delivery timeline, detailed descriptions, student profile card, and verified customer reviews.
+### 2. Proposal Privacy & Anti-IDOR Enforcement
+- Competing proposals and ₹ quotations are **strictly private**.
+- `GET /api/requests/[id]/proposals` allows **only** the authenticated Request Room owner (`CLIENT`).
+- Students can only read and edit (`PUT /api/proposals/[id]`) their **own** proposal (`GET /api/proposals/my`) prior to the `proposalDeadline`.
 
-### 3. Complete Order Management Lifecycle
-Full state transition machine with role-based access control and notifications:
-1. **PENDING:** Customer submits project requirements & attachments.
-2. **ACCEPTED / REJECTED:** Student reviews requirements and accepts or declines.
-3. **IN_PROGRESS:** Work is underway.
-4. **DELIVERED:** Student uploads completed work links and delivery notes.
-5. **COMPLETED:** Customer reviews submitted files and confirms completion.
-6. **REVIEWS & RATINGS:** Customer leaves a 1–5 star rating with written feedback, automatically recalculating the student's rating and service statistics.
+### 3. Single-Acceptance Transaction & Contact Unlocking
+- Clients review and compare proposals side-by-side and choose one student based on their own judgment (no auto-selection).
+- Accepting a proposal (`POST /api/proposals/[id]/accept`) runs atomically inside `prisma.$transaction`:
+  1. Locks the `RequestRoom` status to `ACCEPTED` (`updateMany` where `status = OPEN`).
+  2. Creates a unique `Acceptance` record (`requestRoomId` + `proposalId` unique constraints prevent race conditions).
+  3. Marks the selected proposal `ACCEPTED` and competing proposals `REJECTED`.
+  4. Sends notifications and unlocks `GET /api/users/[userId]/contact` strictly for the matched Client and Student.
 
-### 4. Campus Trust & Verification
-- Students can submit their College/University ID card and student roll number for verification.
-- **Admin Review Queue:** Administrators manually review student credentials and approve or reject requests.
-- **Verified Student Badge:** Approved students receive a green verified campus badge displayed across their profile and service cards.
-
-### 5. Protected Administrative Console
-- Accessible only to authorized admin accounts (`admin@skillora.edu`).
-- Platform analytics: total users, students, buyers, services, orders, completed GMV volume.
-- User management: search users, suspend/unblock accounts, toggle roles.
-- Service moderation: monitor all service listings, pause inappropriate gigs.
-- Category management: add and prioritize marketplace categories.
+### 4. Private Media Storage
+- `src/lib/storage.ts` provides a modular S3-compatible private bucket abstraction (configured for Neon Object Storage `assets` bucket via `@aws-sdk/client-s3` with `forcePathStyle: true`, plus a local `.private-uploads/` fallback for offline/dev testing).
+- Files are never exposed publicly; `/api/media/access` verifies session & Request Room / Proposal authorization and supports HTTP Byte-Range streaming for videos.
 
 ---
 
-## 🛠️ Technology Stack
+## Technology Stack
 
-| Layer | Technology |
-|---|---|
-| **Frontend** | React 18 with Next.js 14 (App Router) |
-| **Language** | TypeScript |
-| **Styling** | Tailwind CSS + Lucide Icons + Tailwind Animate |
-| **UI Components** | Modular Shadcn/UI-inspired component architecture |
-| **Database & ORM** | PostgreSQL with Prisma ORM |
-| **Authentication** | Auth.js / NextAuth with JWT sessions & bcrypt password hashing |
-| **Data Validation** | Zod schemas |
-| **Image Storage** | Cloudinary integration with preset previews |
-| **Deployment Targets** | Vercel (Next.js), Neon or Supabase (PostgreSQL), Cloudinary (Images) |
+- **Frontend:** React 19, Next.js 16 (App Router), Tailwind CSS, Lucide Icons
+- **Backend:** Next.js Route Handlers, Server-side RBAC, Zod validation
+- **Database:** Neon Lakebase PostgreSQL + Prisma ORM v5.22 (`@prisma/adapter-neon` over WSS/port 443)
+- **Auth:** NextAuth.js v4 (JWT session + salted `bcryptjs`)
+- **Private Storage:** S3-compatible private bucket (`@aws-sdk/client-s3`)
 
 ---
 
-## 🚀 Getting Started Locally
+## Setup, Migration & Seed Commands
 
-### 1. Prerequisites
-- Node.js 18+ (tested on Node 20 / 24)
-- npm or pnpm
-- PostgreSQL database (Local PostgreSQL or a free instant database from [Neon.tech](https://neon.tech) / [Supabase](https://supabase.com))
-
-### 2. Installation
-```bash
-git clone https://github.com/your-username/skillora.git
-cd Skillora
-npm install
-```
-
-### 3. Environment Configuration
-Copy `.env.example` to `.env`:
-```bash
-cp .env.example .env
-```
-
-Configure your environment variables:
-```env
-# PostgreSQL connection string (Neon, Supabase, or Local PostgreSQL)
-DATABASE_URL="postgresql://username:password@ep-xxxx.neon.tech/neondb?sslmode=require"
-
-# NextAuth secret & URL
-NEXTAUTH_SECRET="your-super-secret-random-key"
-NEXTAUTH_URL="http://localhost:3000"
-
-# Cloudinary (Optional - presets and demo previews are built-in)
-CLOUDINARY_CLOUD_NAME="demo"
-CLOUDINARY_API_KEY=""
-CLOUDINARY_API_SECRET=""
-```
-
-### 4. Database Setup & Seeding
-Push the Prisma schema to your PostgreSQL database and seed sample data:
-```bash
-npx prisma generate
-npx prisma db push
-npm run db:seed
-```
-
-### 5. Run Development Server
-```bash
-npm run dev
-```
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+2. **Generate Prisma Client:**
+   ```bash
+   npx prisma generate
+   ```
+3. **Apply Database Schema (Neon HTTP/WebSocket-safe migration):**
+   ```bash
+   node --env-file=.env scripts/migrate-v2.mjs
+   ```
+4. **Seed 10 Categories, Subcategories, Indian Students, Clients & Sample Request Rooms:**
+   ```bash
+   node --env-file=.env scripts/seed.mjs
+   ```
+5. **Run Development Server:**
+   ```bash
+   npm run dev
+   ```
 
 ---
 
-## 👥 Demo Accounts (Pre-Seeded)
+## Production Deployment
 
-| Role | Email | Password | Access / Features |
+- Use Node.js 20.9 or newer.
+- Configure `DATABASE_URL` (pooled PostgreSQL URL), `DATABASE_URL_UNPOOLED` (direct URL), and a unique `NEXTAUTH_SECRET`. Set `NEXTAUTH_URL` to the production origin when it is not inferred by the hosting platform.
+- Configure `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `AWS_S3_BUCKET`, and `AWS_ENDPOINT_URL_S3` for the private S3-compatible bucket. Production uploads do not fall back to local disk storage.
+- Apply the database schema/migration before deploying the application, then run `npm ci` and `npm run build`. Start the built app with `npm start`.
+- Development and production builds use separate Next.js output directories to prevent concurrent servers from serving mismatched chunks.
+
+---
+
+## Demo Accounts (Fictional Indian Accounts for Testing)
+
+| Role | Name / University / Org | Email | Password |
 |---|---|---|---|
-| **Admin** | `admin@skillora.edu` | `admin123` | Full administrative console at `/admin`, verification review, user moderation |
-| **Student** | `alex.rivera@berkeley.edu` | `password123` | UC Berkeley student, published services, manage orders, view deliveries |
-| **Buyer** | `emily.buyer@gmail.com` | `password123` | Service seeker, order tracking, completion confirmation, reviews |
-
----
-
-## 🌐 Production Deployment Guide
-
-### Deploying Database on Neon (Free 1-Click PostgreSQL)
-1. Go to [Neon.tech](https://neon.tech) and create a free account.
-2. Create a new project (e.g. `skillora-db`).
-3. Copy the **Connection string** (choose `Prisma` or `Direct connection`).
-4. Set `DATABASE_URL="postgresql://...neon.tech/neondb?sslmode=require"` in your `.env`.
-5. Run `npx prisma db push && npm run db:seed`.
-
-### Deploying to Vercel
-1. Push your repository to GitHub.
-2. Sign in to [Vercel](https://vercel.com) and click **Add New Project**.
-3. Import your `Skillora` repository.
-4. Under **Environment Variables**, add:
-   - `DATABASE_URL`: Your production PostgreSQL URL from Neon / Supabase.
-   - `NEXTAUTH_SECRET`: A generated 32-character random string (`openssl rand -base64 32`).
-   - `NEXTAUTH_URL`: Your custom production domain or Vercel URL (e.g. `https://skillora.vercel.app`).
-   - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`: (Optional).
-5. Click **Deploy**. Vercel will run `prisma generate && next build` and deploy your production marketplace!
-
----
-
-## 📁 Project Architecture
-
-```
-src/
-├── app/
-│   ├── (auth)/             # Login, Register, Forgot Password, Reset Password
-│   ├── admin/              # Admin console (Overview, Users, Verifications, Services, Categories)
-│   ├── api/                # Route handlers (auth, services, orders, reviews, verifications, admin)
-│   ├── categories/[slug]/  # Dedicated category service listings
-│   ├── dashboard/          # Student & Customer unified dashboards (Overview, Services, Orders, etc.)
-│   ├── explore/            # Marketplace search, category filters, budget sliders, sorting
-│   ├── services/[slug]/    # Service details, image gallery, pricing card, request modal
-│   ├── students/[id]/      # Student public portfolio & verified profile
-│   ├── globals.css         # Tailwind tokens & base styles
-│   └── layout.tsx          # Root layout with Navbar, CategoryNav, and Footer
-├── components/
-│   ├── forms/              # ServiceForm, OrderRequestModal
-│   ├── layout/             # Navbar, CategoryNav, Footer, ModeToggle, NotificationBell
-│   ├── marketplace/        # ServiceCard, CategoryCard, HeroSearch, HowItWorks, CtaBanner
-│   └── ui/                 # Reusable buttons, inputs, cards, avatars, badges
-├── lib/
-│   ├── auth.ts             # Session helpers (getCurrentUser, requireAuth, requireAdmin)
-│   ├── auth-options.ts     # NextAuth credentials & JWT callbacks
-│   ├── cloudinary.ts       # Cloudinary upload client & fallback handlers
-│   ├── prisma.ts           # Prisma client instance with hot-reload guard
-│   ├── utils.ts            # Formatting helpers (formatPrice, formatDate, slugify, cn)
-│   └── validations.ts      # Zod validation schemas
-├── prisma/
-│   └── schema.prisma       # 16 database entities & relationships
-└── scripts/
-    └── seed.mjs            # Realistic seed script with colleges, students, gigs, and reviews
-```
-
----
-
-## 🔒 Security Measures
-- **Password Protection:** Salted password hashing with `bcryptjs`.
-- **Server-Side Validation:** All forms and API requests strictly validated with `zod`.
-- **Authorization & Ownership:** Strict server-side ownership checks ensure buyers can only modify their own orders and students can only manage their own services.
-- **Admin Isolation:** Admin routes and endpoints enforce `session.user.role === "ADMIN"` server-side.
-- **Environment Isolation:** Zero client exposure of database credentials or API secrets.
-
+| **Admin** | Skillora Administrator | `admin@skillora.edu` | `admin123` |
+| **Student** | Aarav Sharma (LPU) | `aarav.sharma@lpu.in` | `password123` |
+| **Student** | Priya Verma (Chandigarh Univ.) | `priya.verma@cuchd.in` | `password123` |
+| **Student** | Arjun Reddy (IIT Hyderabad) | `arjun.reddy@iith.ac.in` | `password123` |
+| **Student** | Ananya Iyer (VIT Vellore) | `ananya.iyer@vit.ac.in` | `password123` |
+| **Client** | Vikram Malhotra (TechPulse Delhi) | `vikram.malhotra@client.in` | `password123` |
+| **Client** | Meera Kapoor (Blossom Organics Mumbai) | `meera.kapoor@client.in` | `password123` |
+| **Client** | Rohan Desai (FinEdge Labs Bengaluru) | `rohan.desai@client.in` | `password123` |

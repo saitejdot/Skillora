@@ -2,14 +2,15 @@ import React from "react";
 import Link from "next/link";
 import {
   Palette,
-  Code,
   Video,
-  Camera,
-  GraduationCap,
-  Sparkles,
-  PenTool,
-  Calendar,
+  Code,
   Share2,
+  PenTool,
+  Sparkles,
+  Music,
+  Briefcase,
+  IndianRupee,
+  Camera,
   LucideIcon,
 } from "lucide-react";
 
@@ -19,18 +20,33 @@ interface CategoryCardProps {
   description?: string | null;
   count?: number;
   icon?: string | null;
+  unitLabel?: string;
 }
 
-const iconMap: Record<string, LucideIcon> = {
-  "graphic-design": Palette,
-  "programming-development": Code,
-  "video-editing": Video,
-  "photography": Camera,
-  "tutoring": GraduationCap,
-  "content-creation": Sparkles,
+const iconByName: Record<string, LucideIcon> = {
+  Palette,
+  Video,
+  Code,
+  Share2,
+  PenTool,
+  Sparkles,
+  Music,
+  Briefcase,
+  IndianRupee,
+  Camera,
+};
+
+const iconBySlug: Record<string, LucideIcon> = {
+  "graphics-design": Palette,
+  "video-animation": Video,
+  "programming-tech": Code,
+  "digital-marketing": Share2,
   "writing-translation": PenTool,
-  "event-support": Calendar,
-  "marketing-social-media": Share2,
+  "ai-services": Sparkles,
+  "music-audio": Music,
+  business: Briefcase,
+  finance: IndianRupee,
+  photography: Camera,
 };
 
 export function CategoryCard({
@@ -38,8 +54,10 @@ export function CategoryCard({
   slug,
   description,
   count = 0,
+  icon,
+  unitLabel = "subcategories",
 }: CategoryCardProps) {
-  const Icon = iconMap[slug] || Sparkles;
+  const Icon = (icon && iconByName[icon]) || iconBySlug[slug] || Sparkles;
 
   return (
     <Link
@@ -55,13 +73,12 @@ export function CategoryCard({
       </h3>
 
       <p className="text-xs text-slate-500 line-clamp-2 mt-1">
-        {description || `Discover top student providers in ${name}.`}
+        {description || `Discover top Indian student providers in ${name}.`}
       </p>
 
       <span className="mt-3 text-[11px] font-semibold text-emerald-600 group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
-        {count} {count === 1 ? "service" : "services"} &rarr;
+        {count} {unitLabel} &rarr;
       </span>
     </Link>
   );
 }
-

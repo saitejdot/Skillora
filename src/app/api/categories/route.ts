@@ -4,16 +4,33 @@ import { getCurrentUser } from "@/lib/auth";
 import { categorySchema } from "@/lib/validations";
 import { slugify } from "@/lib/utils";
 
-export async function GET() {
+export const dynamic = "force-dynamic";
+
+export async function GET(req: Request) {
   try {
+    const { searchParams } = new URL(req.url);
+    const includeInactive = searchParams.get("includeInactive") === "true";
+
     const categories = await prisma.category.findMany({
-      orderBy: { displayOrder: "asc" },
+      where: includeInactive ? undefined : { isActive: true },
+      orderBy: { sortOrder: "asc" },
       include: {
+        subcategories: {
+          where: includeInactive ? undefined : { isActive: true },
+          orderBy: { name: "asc" },
+          include: {
+            _count: {
+              select: {
+                studentServices: { where: { isActive: true } },
+                requestRooms: { where: { status: "OPEN" } },
+              },
+            },
+          },
+        },
         _count: {
           select: {
-            services: {
-              where: { status: "ACTIVE" },
-            },
+            subcategories: { where: { isActive: true } },
+            requestRooms: { where: { status: "OPEN" } },
           },
         },
       },
@@ -41,21 +58,22 @@ export async function POST(req: Request) {
 
     if (!result.success) {
       return NextResponse.json(
-        { error: result.error.errors[0]?.message || "Validation failed" },
+        { error: result.error.issues[0]?.message || "Validation failed" },
         { status: 400 }
       );
     }
 
-    const { name, description, icon, displayOrder } = result.data;
+    const { name, description, icon, sortOrder, isActive } = result.data;
     const slug = slugify(name);
 
     const category = await prisma.category.create({
       data: {
-        name,
+        name: name.trim(),
         slug,
-        description,
-        icon,
-        displayOrder,
+        description: description?.trim() || null,
+        icon: icon || "Sparkles",
+        sortOrder,
+        isActive: isActive ?? true,
       },
     });
 
@@ -68,4 +86,3 @@ export async function POST(req: Request) {
     );
   }
 }
-

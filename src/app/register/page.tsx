@@ -4,18 +4,20 @@ import React, { useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
-import { Loader2, ArrowRight, GraduationCap, ShoppingBag } from "lucide-react";
+import { Loader2, ArrowRight, GraduationCap, Briefcase } from "lucide-react";
 
 function RegisterForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const initialRole = searchParams.get("role") === "STUDENT" ? "STUDENT" : "CUSTOMER";
+  const initialRole = searchParams.get("role") === "STUDENT" ? "STUDENT" : "CLIENT";
 
-  const [role, setRole] = useState<"STUDENT" | "CUSTOMER">(initialRole);
-  const [name, setName] = useState("");
+  const [role, setRole] = useState<"STUDENT" | "CLIENT">(initialRole);
+  const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
-  const [college, setCollege] = useState("");
+  const [university, setUniversity] = useState("");
+  const [organizationName, setOrganizationName] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -29,11 +31,14 @@ function RegisterForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: name.trim(),
+          fullName: fullName.trim(),
           email: email.trim().toLowerCase(),
+          phone: phone.trim(),
           password,
           role,
-          college: role === "STUDENT" ? college.trim() : undefined,
+          university: role === "STUDENT" ? university.trim() : undefined,
+          organizationName:
+            role === "CLIENT" ? organizationName.trim() : undefined,
         }),
       });
 
@@ -42,7 +47,6 @@ function RegisterForm() {
         throw new Error(data.error || "Failed to create account");
       }
 
-      // Automatically sign in upon registration
       const signInRes = await signIn("credentials", {
         redirect: false,
         email: email.trim().toLowerCase(),
@@ -52,11 +56,11 @@ function RegisterForm() {
       if (signInRes?.error) {
         router.push("/login?message=Registration successful. Please sign in.");
       } else {
-        if (role === "STUDENT") {
-          router.push("/dashboard/profile");
-        } else {
-          router.push("/explore");
-        }
+        router.push(
+          role === "STUDENT"
+            ? "/dashboard/student/profile"
+            : "/dashboard/client/requests/new"
+        );
         router.refresh();
       }
     } catch (err: any) {
@@ -78,7 +82,7 @@ function RegisterForm() {
         </Link>
         <h2 className="text-xl font-bold text-slate-900">Create an Account</h2>
         <p className="text-xs text-slate-500 mt-1">
-          Join the community of students and clients
+          Join India&apos;s student freelance marketplace
         </p>
       </div>
 
@@ -88,19 +92,19 @@ function RegisterForm() {
         </div>
       )}
 
-      {/* Role Selector Tabs */}
-      <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-6">
+      {/* Role Selector */}
+      <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-5">
         <button
           type="button"
-          onClick={() => setRole("CUSTOMER")}
+          onClick={() => setRole("CLIENT")}
           className={`flex items-center justify-center gap-2 py-2 text-xs font-bold rounded-lg transition-all ${
-            role === "CUSTOMER"
+            role === "CLIENT"
               ? "bg-white text-slate-900 shadow-sm"
               : "text-slate-600 hover:text-slate-900"
           }`}
         >
-          <ShoppingBag className="w-4 h-4 text-indigo-600" />
-          <span>Hire Talent</span>
+          <Briefcase className="w-4 h-4 text-indigo-600" />
+          <span>Client (Hire Talent)</span>
         </button>
         <button
           type="button"
@@ -112,54 +116,76 @@ function RegisterForm() {
           }`}
         >
           <GraduationCap className="w-4 h-4 text-emerald-600" />
-          <span>Offer Skills</span>
+          <span>Student (Offer Skills)</span>
         </button>
       </div>
-
-      <p className="text-[11px] text-slate-400 text-center mb-4 italic">
-        * Don't worry! You can switch between buying and selling at any time inside your dashboard.
-      </p>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-            Full Name
+            Full Name *
           </label>
           <input
             type="text"
             required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Jane Doe"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            placeholder="e.g. Aarav Sharma"
             className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
           />
         </div>
 
         <div>
           <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-            Email Address
+            Email Address *
           </label>
           <input
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@university.edu"
+            placeholder="e.g. aarav.sharma@lpu.in"
             className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
           />
         </div>
 
-        {role === "STUDENT" && (
+        <div>
+          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            Mobile Number (Private — unlocked only on match)
+          </label>
+          <input
+            type="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="+91-9876543210"
+            className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+          />
+        </div>
+
+        {role === "STUDENT" ? (
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-              College or University Name
+              College / University *
             </label>
             <input
               type="text"
               required
-              value={college}
-              onChange={(e) => setCollege(e.target.value)}
-              placeholder="e.g. UC Berkeley, MIT, UT Austin"
+              value={university}
+              onChange={(e) => setUniversity(e.target.value)}
+              placeholder="e.g. Lovely Professional University"
+              className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+            />
+          </div>
+        ) : (
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              Organization / Company (Optional)
+            </label>
+            <input
+              type="text"
+              value={organizationName}
+              onChange={(e) => setOrganizationName(e.target.value)}
+              placeholder="e.g. TechPulse Delhi Pvt. Ltd."
               className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
             />
           </div>
@@ -167,7 +193,7 @@ function RegisterForm() {
 
         <div>
           <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-            Password (at least 6 characters)
+            Password *
           </label>
           <input
             type="password"
@@ -175,7 +201,7 @@ function RegisterForm() {
             minLength={6}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••"
+            placeholder="Minimum 6 characters"
             className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
           />
         </div>
@@ -183,7 +209,7 @@ function RegisterForm() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-sm rounded-xl transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
+          className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-sm rounded-xl transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50"
         >
           {loading ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -208,7 +234,7 @@ function RegisterForm() {
 
 export default function RegisterPage() {
   return (
-    <div className="min-h-[85vh] flex items-center justify-center px-4 py-12">
+    <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
       <Suspense fallback={<Loader2 className="w-8 h-8 animate-spin text-emerald-600" />}>
         <RegisterForm />
       </Suspense>
