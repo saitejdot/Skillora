@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -39,9 +39,9 @@ export default function ClientRequestRoomDetailPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  const loadRoom = async () => {
+  const loadRoom = useCallback(async () => {
     try {
-      const res = await fetch(`/api/requests/${roomId}`);
+      const res = await fetch(`/api/requests/${roomId}`, { cache: "no-store" });
       const d = await res.json();
       if (!res.ok) {
         setError(d.error || "Unable to load Request Room");
@@ -82,11 +82,46 @@ export default function ClientRequestRoomDetailPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [roomId]);
 
   useEffect(() => {
-    if (roomId) loadRoom();
+    if (roomId) void loadRoom();
+  }, [loadRoom, roomId]);
+
+  const refreshProposals = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/requests/${roomId}/proposals`, {
+        cache: "no-store",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Unable to refresh proposals.");
+
+      setRoom((current: any) =>
+        current ? { ...current, proposals: data.proposals || [] } : current
+      );
+      setError("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to refresh proposals.");
+    }
   }, [roomId]);
+
+  useEffect(() => {
+    if (!roomId) return;
+
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") void refreshProposals();
+    };
+
+    const interval = window.setInterval(refreshWhenVisible, 10000);
+    window.addEventListener("focus", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
+  }, [refreshProposals, roomId]);
 
   const handleAcceptProposal = async (proposalId: string, studentName: string) => {
     if (
