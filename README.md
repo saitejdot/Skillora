@@ -4,7 +4,7 @@
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
 ![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES2022-F7DF1E?logo=javascript&logoColor=black)
 ![Prisma](https://img.shields.io/badge/Prisma-5-2D3748?logo=prisma)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-4169E1?logo=postgresql&logoColor=white)
 
@@ -65,7 +65,7 @@ A requested return page (`callbackUrl`) is honoured when it is an internal path 
 
 | Layer | Technology |
 |---|---|
-| Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, Lucide icons |
+| Frontend | Next.js 16 (App Router), React 19, JavaScript (JSX), Tailwind CSS, Lucide icons |
 | Backend | Next.js Route Handlers, Zod validation |
 | Authentication | NextAuth.js v4 (JWT sessions), bcrypt password hashing |
 | Database | PostgreSQL on Neon, Prisma ORM 5 |
