@@ -1,93 +1,176 @@
-# Skillora — Student Freelance Request Room Marketplace
+# Skillora
 
-> **Tagline:** *Your skills. Your opportunities. Your marketplace.*
+**A freelance marketplace for Indian college students.** *Your skills. Your opportunities. Your marketplace.*
 
-Skillora is a full-stack Indian college student freelance marketplace built with Next.js App Router, PostgreSQL, Prisma ORM, and Auth.js (NextAuth). Clients browse verified university talent across 10 categories, create private **Request Rooms** in **Indian Rupees (₹ INR)**, compare confidential student proposals, select one provider, and unlock direct email and mobile contact information.
+![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
+![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-5-2D3748?logo=prisma)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-4169E1?logo=postgresql&logoColor=white)
 
----
+Clients browse student talent, open a private **Request Room** with a budget in Indian Rupees (₹), compare confidential proposals and accept one. Contact details are shared only after that match.
 
-## Key Architecture & Workflows
+## Contents
 
-### 1. Request Room Workflow (Core Feature)
-- **Browse Talent & Categories:** Clients explore 10 primary categories and dynamic PostgreSQL-backed subcategories, inspect student profiles, skills, offered services, and past portfolios.
-- **Create Request Room:** Clients publish a project brief with category, subcategory, ₹ INR max budget, proposal deadline, work deadline, required skills, reference links, and private reference files/videos.
-- **Two Participation Modes:**
-  - **All Service Providers (`ALL_PROVIDERS`):** Open to any active student offering the Request Room's selected subcategory.
-  - **Dynamic Selection (`DYNAMIC_SELECTION`):** Client browses matching student cards and invites specific students. Unselected students are blocked at the API level.
+- [Features](#features)
+- [How it works](#how-it-works)
+- [Tech stack](#tech-stack)
+- [Getting started](#getting-started)
+- [Environment variables](#environment-variables)
+- [Deployment](#deployment)
+- [Project structure](#project-structure)
+- [Security and privacy](#security-and-privacy)
+- [Known limitations](#known-limitations)
 
-### 2. Proposal Privacy & Anti-IDOR Enforcement
-- Competing proposals and ₹ quotations are **strictly private**.
-- `GET /api/requests/[id]/proposals` allows **only** the authenticated Request Room owner (`CLIENT`).
-- Students can only read and edit (`PUT /api/proposals/[id]`) their **own** proposal (`GET /api/proposals/my`) prior to the `proposalDeadline`.
+## Features
 
-### 3. Single-Acceptance Transaction & Contact Unlocking
-- Clients review and compare proposals side-by-side and choose one student based on their own judgment (no auto-selection).
-- Accepting a proposal (`POST /api/proposals/[id]/accept`) runs atomically inside `prisma.$transaction`:
-  1. Locks the `RequestRoom` status to `ACCEPTED` (`updateMany` where `status = OPEN`).
-  2. Creates a unique `Acceptance` record (`requestRoomId` + `proposalId` unique constraints prevent race conditions).
-  3. Marks the selected proposal `ACCEPTED` and competing proposals `REJECTED`.
-  4. Sends notifications and unlocks `GET /api/users/[userId]/contact` strictly for the matched Client and Student.
+| Role | What they can do |
+|---|---|
+| **Visitor** | Search students, browse categories and view public profiles |
+| **Student** | Manage profile, skills, services and portfolio; upload a college ID for verification; send and edit proposals |
+| **Client** | Create Request Rooms, invite students, compare proposals and accept one |
+| **Admin** | Verify students; manage users, categories and skills; moderate Request Rooms and reports |
 
-### 4. Private Media Storage
-- `src/lib/storage.ts` provides a modular S3-compatible private bucket abstraction (configured for Neon Object Storage `assets` bucket via `@aws-sdk/client-s3` with `forcePathStyle: true`, plus a local `.private-uploads/` fallback for offline/dev testing).
-- Files are never exposed publicly; `/api/media/access` verifies session & Request Room / Proposal authorization and supports HTTP Byte-Range streaming for videos.
+Also included:
 
----
+- Role-specific dashboards and in-app notifications
+- Responsive layout for phones, tablets and desktops
+- A consistent design system (Manrope and Bodoni Moda type, shared buttons, cards and form styles)
 
-## Technology Stack
+## How it works
 
-- **Frontend:** React 19, Next.js 16 (App Router), Tailwind CSS, Lucide Icons
-- **Backend:** Next.js Route Handlers, Server-side RBAC, Zod validation
-- **Database:** Neon Lakebase PostgreSQL + Prisma ORM v5.22 (`@prisma/adapter-neon` over WSS/port 443)
-- **Auth:** NextAuth.js v4 (JWT session + salted `bcryptjs`)
-- **Private Storage:** S3-compatible private bucket (`@aws-sdk/client-s3`)
+```mermaid
+flowchart LR
+    A[Client creates a Request Room] --> B[Eligible students send private proposals]
+    B --> C[Client accepts one proposal]
+    C --> D[Contact details unlock for both]
+```
 
----
+A Request Room can be:
 
-## Setup, Migration & Seed Commands
+- **Open to all providers** (`ALL_PROVIDERS`): any active student offering that subcategory can apply.
+- **Invite only** (`DYNAMIC_SELECTION`): only students the client selects can apply.
 
-1. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-2. **Generate Prisma Client:**
-   ```bash
-   npx prisma generate
-   ```
-3. **Apply Database Schema (Neon HTTP/WebSocket-safe migration):**
-   ```bash
-   node --env-file=.env scripts/migrate-v2.mjs
-   ```
-4. **Seed 10 Categories, Subcategories, Indian Students, Clients & Sample Request Rooms:**
-   ```bash
-   node --env-file=.env scripts/seed.mjs
-   ```
-5. **Run Development Server:**
-   ```bash
-   npm run dev
-   ```
+### Roles and navigation
 
----
+| Role | Lands on after login | Can create Request Rooms |
+|---|---|---|
+| Student | `/dashboard/student` | No |
+| Client | Home page | Yes |
+| Admin | Home page | No |
 
-## Production Deployment
+A requested return page (`callbackUrl`) is honoured when it is an internal path that the role may open. Create, invite and quote buttons are shown only to visitors and clients. This is a convenience only: the dashboard redirects users out of other roles' areas, and the API enforces roles on its own.
 
-- Use Node.js 20.9 or newer.
-- Configure `DATABASE_URL` (pooled PostgreSQL URL), `DATABASE_URL_UNPOOLED` (direct URL), and a unique `NEXTAUTH_SECRET`. Set `NEXTAUTH_URL` to the production origin when it is not inferred by the hosting platform.
-- Configure `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `AWS_S3_BUCKET`, and `AWS_ENDPOINT_URL_S3` for the private S3-compatible bucket. Production uploads do not fall back to local disk storage.
-- Apply the database schema/migration before deploying the application, then run `npm ci` and `npm run build`. Start the built app with `npm start`.
-- Development and production builds use separate Next.js output directories to prevent concurrent servers from serving mismatched chunks.
+## Tech stack
 
----
+| Layer | Technology |
+|---|---|
+| Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, Lucide icons |
+| Backend | Next.js Route Handlers, Zod validation |
+| Authentication | NextAuth.js v4 (JWT sessions), bcrypt password hashing |
+| Database | PostgreSQL on Neon, Prisma ORM 5 |
+| File storage | Private S3-compatible bucket |
+| Hosting | Vercel, deployed from GitHub |
 
-## Demo Accounts (Fictional Indian Accounts for Testing)
+```mermaid
+flowchart LR
+    U[Browser] --> N[Next.js on Vercel]
+    N --> P[Prisma] --> D[(Neon PostgreSQL)]
+    N --> S[(Private file storage)]
+```
 
-| Role | Name / University / Org | Email | Password |
-|---|---|---|---|
-| **Admin** | Skillora Administrator | `admin@skillora.edu` | `admin123` |
-| **Student** | Aarav Sharma (LPU) | `aarav.sharma@lpu.in` | `password123` |
-| **Student** | Priya Verma (Chandigarh Univ.) | `priya.verma@cuchd.in` | `password123` |
-| **Student** | Arjun Reddy (IIT Hyderabad) | `arjun.reddy@iith.ac.in` | `password123` |
-| **Student** | Ananya Iyer (VIT Vellore) | `ananya.iyer@vit.ac.in` | `password123` |
-| **Client** | Vikram Malhotra (TechPulse Delhi) | `vikram.malhotra@client.in` | `password123` |
-| **Client** | Meera Kapoor (Blossom Organics Mumbai) | `meera.kapoor@client.in` | `password123` |
-| **Client** | Rohan Desai (FinEdge Labs Bengaluru) | `rohan.desai@client.in` | `password123` |
+## Getting started
+
+**Requirements:** Node.js 20.9 or newer and a PostgreSQL database (Neon recommended).
+
+```bash
+git clone https://github.com/saitejdot/Skillora.git
+cd Skillora
+npm install
+cp .env.example .env          # then fill in the values
+npx prisma generate
+npm run prisma:push           # creates the tables
+node --env-file=.env scripts/seed.mjs   # optional sample data
+npm run dev
+```
+
+The app runs at <http://localhost:3000>.
+
+> [!CAUTION]
+> `scripts/migrate-v2.mjs` is a one-time upgrade from an older schema. It **drops tables**, including users. Do not run it against a database that holds data you need.
+
+### Sample data
+
+The seed script adds categories, subcategories, skills, sample students and clients, and an admin account. These accounts use simple, publicly known passwords defined in [`scripts/seed.mjs`](scripts/seed.mjs).
+
+> [!WARNING]
+> Seed local or test databases only. Never seed a production database.
+
+To show one-click demo logins on the sign-in page during a local demo, set `NEXT_PUBLIC_SHOW_DEMO_LOGINS=true`.
+
+### Scripts
+
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run build` | Generate the Prisma client and create a production build |
+| `npm start` | Serve the production build |
+| `npm run lint` | Run ESLint |
+| `npm run prisma:studio` | Browse the database |
+
+## Environment variables
+
+Copy [`.env.example`](.env.example) to `.env`. Never commit `.env`.
+
+| Variable | Needed | Description |
+|---|---|---|
+| `DATABASE_URL` | Always | Pooled PostgreSQL connection string |
+| `DATABASE_URL_UNPOOLED` | Always | Direct connection string, used for schema changes |
+| `NEXTAUTH_SECRET` | Always | Long random string used to sign sessions |
+| `NEXTAUTH_URL` | Local, custom hosts | Public URL of the app |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Production | Storage credentials |
+| `AWS_ENDPOINT_URL_S3`, `AWS_REGION`, `AWS_S3_BUCKET` | Production | Storage location |
+| `CLOUDINARY_*` | Optional | Image storage |
+| `NEXT_PUBLIC_SHOW_DEMO_LOGINS` | Optional | Shows demo logins. Leave unset in production |
+
+In development, uploads fall back to a local `.private-uploads/` folder. Production does not.
+
+## Deployment
+
+The project is deployed on **Vercel** through its GitHub integration.
+
+1. Import the repository into Vercel.
+2. Add the environment variables above in the project settings.
+3. Apply the database schema before the first release.
+4. Push to `main`. Vercel builds and publishes the new version.
+
+To host elsewhere, run `npm ci`, `npm run build` and `npm start`.
+
+## Project structure
+
+```text
+prisma/            Database schema
+scripts/           Migration and seed scripts
+src/
+├── app/           Pages and API routes
+│   ├── api/       Backend endpoints
+│   ├── admin/     Admin console
+│   └── dashboard/ Student and client dashboards
+├── components/    UI, layout, marketplace and role-gating components
+└── lib/           Auth, roles, database, storage and validation
+```
+
+## Security and privacy
+
+- **Private proposals:** only the room's owner can list its proposals; a student sees only their own.
+- **Single acceptance:** accepting runs in one database transaction, so a room cannot be awarded twice.
+- **Contact unlocking:** email and phone numbers are released only to the matched client and student.
+- **Server-side authorization:** protected API routes check the signed-in user's role.
+- **Private files:** media is served through an access-checked endpoint, never a public URL.
+- **Passwords:** stored only as salted bcrypt hashes.
+
+## Known limitations
+
+- Self-service password reset is not available yet. It needs email delivery and a reset-token flow.
+- Some admin actions do not show an error message if saving fails.
+- There is no automated test suite.
