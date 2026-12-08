@@ -9,7 +9,17 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
+      },
       colors: {
+        // Deep navy used for the hero and dark surfaces.
+        navy: {
+          700: "#1c2740",
+          800: "#121b30",
+          900: "#0b1324",
+          950: "#070d1a",
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

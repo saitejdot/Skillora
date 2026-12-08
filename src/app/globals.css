@@ -76,6 +76,113 @@
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Skillora design system: shared layout, type, buttons, cards, chips */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .page-container {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+  .section {
+    @apply py-16 sm:py-20;
+  }
+
+  /* Type */
+  .eyebrow {
+    @apply inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-emerald-600;
+  }
+  .section-title {
+    @apply text-[1.75rem] font-semibold leading-tight tracking-tight text-slate-900 sm:text-4xl;
+  }
+  .section-subtitle {
+    @apply text-sm leading-relaxed text-slate-500 sm:text-base;
+  }
+
+  /* Buttons: one height scale (h-9 small, h-11 default, h-12 large) */
+  .btn {
+    @apply inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-5 text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60;
+  }
+  .btn-sm {
+    @apply h-9 rounded-lg px-3.5 text-[13px];
+  }
+  .btn-lg {
+    @apply h-12 px-6;
+  }
+  .btn-primary {
+    @apply bg-emerald-600 text-white shadow-sm shadow-emerald-900/10 hover:bg-emerald-700;
+  }
+  .btn-dark {
+    @apply bg-slate-900 text-white hover:bg-slate-800;
+  }
+  .btn-outline {
+    @apply border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900;
+  }
+  .btn-ghost {
+    @apply text-slate-600 hover:bg-slate-100 hover:text-slate-900;
+  }
+  /* For dark backgrounds (hero, CTA) */
+  .btn-light {
+    @apply bg-white text-slate-900 shadow-sm hover:bg-slate-100;
+  }
+  .btn-outline-light {
+    @apply border border-white/20 bg-white/5 text-white hover:border-white/30 hover:bg-white/10 focus-visible:ring-offset-transparent;
+  }
+
+  .link-arrow {
+    @apply inline-flex items-center gap-1 text-sm font-semibold text-emerald-700 transition-colors hover:text-emerald-800;
+  }
+
+  /* Cards */
+  .surface-card {
+    @apply rounded-2xl border border-slate-200/80 bg-white;
+  }
+  .card-interactive {
+    @apply transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_12px_32px_-16px_rgba(15,23,42,0.25)];
+  }
+
+  /* Tags */
+  .chip {
+    @apply inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium leading-5;
+  }
+  .chip-brand {
+    @apply bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/15;
+  }
+  .chip-muted {
+    @apply bg-slate-100 text-slate-600;
+  }
+
+  /* Icon tile used by category and step cards */
+  .icon-tile {
+    @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/10;
+  }
+}
+
+@layer utilities {
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+  /* Faint grid for dark hero/CTA surfaces, fading out from the top. */
+  .bg-grid-light {
+    background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 44px 44px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 40%, transparent 100%);
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 40%, transparent 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 /* Custom scrollbars */
 ::-webkit-scrollbar {
   width: 8px;

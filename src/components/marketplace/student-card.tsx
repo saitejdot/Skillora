@@ -59,30 +59,27 @@ export function StudentCard({
 
   return (
     <div
-      className={`group relative flex flex-col rounded-xl border bg-white shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden ${
+      className={`group relative flex h-full flex-col rounded-2xl border bg-white transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_-16px_rgba(15,23,42,0.25)] ${
         selected
-          ? "border-emerald-600 ring-2 ring-emerald-500/20"
-          : "border-slate-200"
+          ? "border-emerald-500 ring-2 ring-emerald-500/20"
+          : "border-slate-200/80 hover:border-slate-300"
       }`}
     >
-      {/* Top gradient accent */}
-      <div className="h-2 bg-gradient-to-r from-emerald-500 to-teal-500" />
-
-      <div className="flex flex-1 flex-col p-5 space-y-3">
+      <div className="flex flex-1 flex-col p-5">
         {/* Header with Avatar + Verification + Select Checkbox */}
         <div className="flex items-start justify-between gap-3">
           <Link
             href={`/students/${studentProfile.id}`}
-            className="flex items-center gap-3 min-w-0 flex-1 group/author"
+            className="flex items-center gap-3 min-w-0 flex-1 group/author rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
           >
             <Avatar
               fallback={user.fullName}
-              size="md"
-              className="ring-2 ring-emerald-500/10 shrink-0"
+              size="lg"
+              className="h-12 w-12 shrink-0 rounded-xl text-sm"
             />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <h3 className="text-sm font-bold text-slate-900 truncate group-hover/author:text-emerald-600 transition-colors">
+                <h3 className="text-[15px] font-semibold text-slate-900 truncate group-hover/author:text-emerald-700 transition-colors">
                   {user.fullName}
                 </h3>
                 {user.isVerified && (
@@ -92,13 +89,13 @@ export function StudentCard({
                 )}
               </div>
               {university && (
-                <p className="text-[11px] font-medium text-slate-500 flex items-center gap-1 truncate">
-                  <GraduationCap className="w-3 h-3 text-emerald-600 shrink-0" />
+                <p className="mt-0.5 text-xs text-slate-500 flex items-center gap-1 truncate">
+                  <GraduationCap className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                   <span className="truncate">{university}</span>
                 </p>
               )}
               {degree && (
-                <p className="text-[10px] text-slate-400 truncate">{degree}</p>
+                <p className="mt-0.5 text-[11px] text-slate-400 truncate">{degree}</p>
               )}
             </div>
           </Link>
@@ -107,41 +104,38 @@ export function StudentCard({
             <button
               type="button"
               onClick={() => onToggleSelect(studentProfile.id)}
-              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-colors shrink-0 ${
+              className={`btn btn-sm h-8 px-3 text-xs ${
                 selected
-                  ? "bg-emerald-600 text-white shadow-sm"
-                  : "bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700"
+                  ? "btn-primary"
+                  : "btn-outline hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
               }`}
             >
-              {selected && <Check className="w-3 h-3" />}
+              {selected && <Check className="w-3.5 h-3.5" />}
               <span>{selected ? "Selected" : "Select"}</span>
             </button>
           )}
         </div>
 
         {/* Bio */}
-        <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+        <p className="mt-4 text-[13px] text-slate-600 line-clamp-2 leading-relaxed min-h-[2.5rem]">
           {bio || "College freelancer ready to collaborate via Request Rooms."}
         </p>
 
         {/* Offered Services / Subcategories */}
         {services.length > 0 && (
-          <div className="space-y-1.5 pt-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+          <div className="mt-4">
+            <span className="text-[11px] font-medium uppercase tracking-wider text-slate-400 flex items-center gap-1">
               <Briefcase className="w-3 h-3" />
               Services Offered
             </span>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="mt-2 flex flex-wrap gap-1.5">
               {services.slice(0, 3).map((svc) => (
-                <span
-                  key={svc.id}
-                  className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-100 text-[10px] font-semibold"
-                >
+                <span key={svc.id} className="chip chip-brand">
                   {svc.subcategory.name}
                 </span>
               ))}
               {services.length > 3 && (
-                <span className="text-[10px] text-slate-400 self-center">
+                <span className="text-[11px] text-slate-400 self-center">
                   +{services.length - 3} more
                 </span>
               )}
@@ -151,12 +145,9 @@ export function StudentCard({
 
         {/* Skills */}
         {skills.length > 0 && (
-          <div className="flex flex-wrap gap-1 pt-1 flex-1 items-start content-start">
+          <div className="mt-3 flex flex-wrap gap-1.5">
             {skills.slice(0, 4).map((s) => (
-              <span
-                key={s.skill.id}
-                className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-medium"
-              >
+              <span key={s.skill.id} className="chip chip-muted">
                 {s.skill.name}
               </span>
             ))}
@@ -164,31 +155,33 @@ export function StudentCard({
         )}
 
         {/* Footer row */}
-        <div className="mt-auto pt-3 border-t border-slate-100 flex items-center justify-between">
-          <div>
-            {lowestStartingPrice ? (
-              <div>
-                <span className="text-[10px] text-slate-400 uppercase font-semibold block">
-                  Typical From
+        <div className="mt-auto pt-5">
+          <div className="pt-4 border-t border-slate-100 flex items-end justify-between gap-3">
+            <div>
+              {lowestStartingPrice ? (
+                <div>
+                  <span className="text-[11px] text-slate-400 block">
+                    Starting at
+                  </span>
+                  <span className="text-lg font-semibold tracking-tight text-slate-900">
+                    {formatPrice(lowestStartingPrice)}
+                  </span>
+                </div>
+              ) : (
+                <span className="text-xs text-slate-500 flex items-center gap-1">
+                  <FolderGit2 className="w-3.5 h-3.5 text-slate-400" />
+                  {studentProfile._count?.portfolios ?? 0} Portfolio items
                 </span>
-                <span className="text-sm font-extrabold text-slate-900">
-                  {formatPrice(lowestStartingPrice)}
-                </span>
-              </div>
-            ) : (
-              <span className="text-[11px] text-slate-500 flex items-center gap-1">
-                <FolderGit2 className="w-3.5 h-3.5 text-slate-400" />
-                {studentProfile._count?.portfolios ?? 0} Portfolio items
-              </span>
-            )}
-          </div>
+              )}
+            </div>
 
-          <Link
-            href={`/students/${studentProfile.id}`}
-            className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-emerald-600 text-white text-xs font-bold transition-colors"
-          >
-            View Profile
-          </Link>
+            <Link
+              href={`/students/${studentProfile.id}`}
+              className="btn btn-sm btn-dark group-hover:bg-emerald-600"
+            >
+              View Profile
+            </Link>
+          </div>
         </div>
       </div>
     </div>

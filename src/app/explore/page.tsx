@@ -102,7 +102,7 @@ function ExploreContent() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-semibold text-slate-900 tracking-tight">
             Browse Student Service Providers
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">

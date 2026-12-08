@@ -36,7 +36,7 @@ export function Avatar({
       role="img"
       aria-label={fallback}
       className={cn(
-        "relative flex shrink-0 overflow-hidden rounded-full border border-emerald-200 bg-emerald-50 items-center justify-center font-semibold text-emerald-800",
+        "relative flex shrink-0 overflow-hidden rounded-full bg-gradient-to-br from-emerald-50 to-emerald-100 ring-1 ring-inset ring-emerald-600/15 items-center justify-center font-semibold tracking-tight text-emerald-800 select-none",
         sizeClasses[size],
         className
       )}

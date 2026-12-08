@@ -107,7 +107,7 @@ export default async function StudentProfilePage({
 
             <div className="space-y-2 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                <h1 className="text-2xl sm:text-3xl font-semibold text-slate-900 tracking-tight">
                   {student.user.fullName}
                 </h1>
 
@@ -252,7 +252,7 @@ export default async function StudentProfilePage({
       <div className="space-y-12">
         {/* Services Offered across Subcategories */}
         <section>
-          <h2 className="text-xl font-extrabold text-slate-900 tracking-tight mb-6">
+          <h2 className="text-xl font-semibold text-slate-900 tracking-tight mb-6">
             Services &amp; Subcategories Offered ({student.services.length})
           </h2>
 
@@ -289,7 +289,7 @@ export default async function StudentProfilePage({
                       <span className="text-[10px] text-slate-400 uppercase font-semibold block">
                         Typical Starting Budget
                       </span>
-                      <span className="text-base font-black text-slate-900">
+                      <span className="text-base font-semibold text-slate-900">
                         {svc.startingPrice
                           ? formatPrice(Number(svc.startingPrice))
                           : "Open to Quotes"}
@@ -312,7 +312,7 @@ export default async function StudentProfilePage({
         {/* Portfolio Showcase */}
         {student.portfolios.length > 0 && (
           <section className="pt-8 border-t border-slate-200">
-            <h2 className="text-xl font-extrabold text-slate-900 tracking-tight mb-6">
+            <h2 className="text-xl font-semibold text-slate-900 tracking-tight mb-6">
               Past Projects &amp; Work Samples
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

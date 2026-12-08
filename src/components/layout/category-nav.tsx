@@ -57,14 +57,14 @@ export function CategoryNav() {
   }, []);
 
   return (
-    <div className="border-b border-slate-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] hidden md:block">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <nav className="flex space-x-6 overflow-x-auto py-2.5 scrollbar-none items-center text-sm font-medium text-slate-600">
+    <div className="border-b border-slate-200/80 bg-white hidden md:block">
+      <div className="page-container">
+        <nav className="flex gap-6 overflow-x-auto scrollbar-none items-center text-[13px] font-medium text-slate-500">
           <Link
             href="/explore"
-            className={`whitespace-nowrap transition-colors hover:text-emerald-600 py-1 border-b-2 ${
+            className={`whitespace-nowrap transition-colors hover:text-slate-900 py-3 border-b-2 -mb-px ${
               pathname === "/explore"
-                ? "border-emerald-600 text-emerald-600 font-semibold"
+                ? "border-emerald-600 text-emerald-700"
                 : "border-transparent"
             }`}
           >
@@ -77,13 +77,13 @@ export function CategoryNav() {
               <Link
                 key={cat.id}
                 href={`/categories/${cat.slug}`}
-                className={`flex items-center gap-1.5 whitespace-nowrap transition-colors hover:text-emerald-600 py-1 border-b-2 ${
+                className={`flex items-center gap-1.5 whitespace-nowrap transition-colors hover:text-slate-900 py-3 border-b-2 -mb-px ${
                   isActive
-                    ? "border-emerald-600 text-emerald-600 font-semibold"
+                    ? "border-emerald-600 text-emerald-700"
                     : "border-transparent"
                 }`}
               >
-                <Icon className="w-3.5 h-3.5 opacity-70" />
+                <Icon className={`w-3.5 h-3.5 ${isActive ? "text-emerald-600" : "text-slate-400"}`} />
                 <span>{cat.name}</span>
               </Link>
             );

@@ -139,14 +139,15 @@ export default async function CategoryPage({
       </div>
 
       {/* Header Banner */}
-      <div className="p-8 sm:p-10 rounded-3xl bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white mb-8 shadow-lg relative overflow-hidden">
+      <div className="p-8 sm:p-10 rounded-3xl bg-navy-950 text-white mb-8 relative overflow-hidden">
+        <div className="absolute inset-0 bg-grid-light pointer-events-none" aria-hidden />
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="max-w-2xl space-y-3">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-semibold border border-emerald-500/30">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Service Category</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
+            <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">
               {category.name}
             </h1>
             <p className="text-sm text-slate-300 leading-relaxed">
@@ -159,7 +160,7 @@ export default async function CategoryPage({
             href={`/dashboard/client/requests/new?category=${category.slug}${
               activeSub ? `&subcategory=${activeSub.slug}` : ""
             }`}
-            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-lg transition-all shrink-0 self-start lg:self-auto"
+            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-lg transition-all shrink-0 self-start lg:self-auto"
           >
             <PlusCircle className="w-4 h-4" />
             <span>Create a Request Room</span>

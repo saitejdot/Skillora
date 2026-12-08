@@ -59,20 +59,23 @@ export function Navbar() {
     : "/dashboard/client";
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 gap-4">
+    <header className="sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/90 backdrop-blur-md supports-[backdrop-filter]:bg-white/80">
+      <div className="page-container">
+        <div className="flex items-center justify-between h-16 gap-4 lg:gap-8">
           {/* Logo & Explore */}
-          <div className="flex items-center gap-6">
-            <Link href="/" className="flex items-center gap-2 group">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white font-extrabold text-lg shadow-sm group-hover:scale-105 transition-transform">
+          <div className="flex items-center gap-8">
+            <Link
+              href="/"
+              className="flex items-center gap-2.5 group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            >
+              <div className="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-bold text-base shadow-sm shadow-emerald-900/20 transition-colors group-hover:bg-emerald-700">
                 S
               </div>
-              <div className="flex flex-col">
-                <span className="font-black text-xl tracking-tight text-slate-900 group-hover:text-emerald-600 transition-colors">
+              <div className="flex flex-col leading-none">
+                <span className="font-semibold text-lg tracking-tight text-slate-900">
                   Skillora<span className="text-emerald-500">.</span>
                 </span>
-                <span className="text-[10px] -mt-1 font-medium text-slate-400 hidden sm:block">
+                <span className="text-[10px] mt-0.5 font-medium text-slate-400 hidden lg:block">
                   Student Freelance Marketplace
                 </span>
               </div>
@@ -80,7 +83,7 @@ export function Navbar() {
 
             <Link
               href="/explore"
-              className="hidden lg:inline-flex text-sm font-semibold text-slate-700 hover:text-emerald-600 transition-colors"
+              className="hidden lg:inline-flex text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors"
             >
               Browse Students
             </Link>
@@ -93,22 +96,23 @@ export function Navbar() {
           >
             <input
               type="text"
-              placeholder="Search student skills, categories, or universities..."
+              placeholder="Search skills, categories or universities"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-12 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all text-slate-900 placeholder:text-slate-400"
+              className="w-full h-10 pl-10 pr-12 text-sm bg-slate-100/80 border border-transparent rounded-full focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 focus:bg-white hover:bg-slate-100 transition-all text-slate-900 placeholder:text-slate-400"
             />
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" />
             <button
               type="submit"
-              className="absolute right-1 px-2.5 py-1 text-xs font-semibold bg-emerald-600 text-white rounded-md hover:bg-emerald-700 transition-colors"
+              aria-label="Search"
+              className="absolute right-1 h-8 px-3 text-xs font-semibold bg-emerald-600 text-white rounded-full hover:bg-emerald-700 transition-colors"
             >
               Go
             </button>
           </form>
 
           {/* Right Actions */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             {status === "loading" ? (
               <div className="w-8 h-8 rounded-full bg-slate-100 animate-pulse" />
             ) : session?.user ? (
@@ -116,9 +120,9 @@ export function Navbar() {
                 {isClient && (
                   <Link
                     href="/dashboard/client/requests/new"
-                    className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition-colors"
+                    className="btn btn-sm btn-primary hidden sm:inline-flex"
                   >
-                    <PlusCircle className="w-3.5 h-3.5" />
+                    <PlusCircle className="w-4 h-4" />
                     <span>Create Request Room</span>
                   </Link>
                 )}
@@ -126,9 +130,9 @@ export function Navbar() {
                 {isStudent && (
                   <Link
                     href="/dashboard/student/requests"
-                    className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition-colors"
+                    className="btn btn-sm btn-primary hidden sm:inline-flex"
                   >
-                    <Compass className="w-3.5 h-3.5" />
+                    <Compass className="w-4 h-4" />
                     <span>Discover Requests</span>
                   </Link>
                 )}
@@ -138,7 +142,9 @@ export function Navbar() {
                 <div className="relative" ref={dropdownRef}>
                   <button
                     onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                    className="flex items-center gap-2 p-1 rounded-full hover:ring-2 hover:ring-emerald-500 transition-all"
+                    aria-label="Account menu"
+                    aria-expanded={userDropdownOpen}
+                    className="flex items-center gap-2 p-0.5 rounded-full ring-1 ring-slate-200 hover:ring-2 hover:ring-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 transition-all"
                   >
                     <Avatar
                       fallback={session.user.fullName || session.user.name || "U"}
@@ -147,8 +153,8 @@ export function Navbar() {
                   </button>
 
                   {userDropdownOpen && (
-                    <div className="absolute right-0 mt-2 w-60 rounded-xl border border-slate-200 bg-white shadow-xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
-                      <div className="px-4 py-3 border-b border-slate-100 bg-slate-50">
+                    <div className="absolute right-0 mt-2 w-64 rounded-2xl border border-slate-200/80 bg-white shadow-[0_16px_40px_-12px_rgba(15,23,42,0.25)] z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
+                      <div className="px-4 py-3.5 border-b border-slate-100 bg-slate-50/70">
                         <p className="text-sm font-semibold text-slate-900 truncate">
                           {session.user.fullName || session.user.name}
                         </p>
@@ -251,23 +257,17 @@ export function Navbar() {
                 </div>
               </>
             ) : (
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-1 sm:gap-2">
                 <Link
                   href="/register?role=STUDENT"
-                  className="hidden md:inline-flex text-xs font-semibold text-slate-700 hover:text-emerald-600 transition-colors"
+                  className="hidden md:inline-flex btn btn-sm btn-ghost"
                 >
                   Offer Skills
                 </Link>
-                <Link
-                  href="/login"
-                  className="text-xs sm:text-sm font-semibold text-slate-700 hover:text-emerald-600 px-3 py-1.5 rounded-lg hover:bg-slate-100 transition-colors"
-                >
+                <Link href="/login" className="btn btn-sm btn-ghost">
                   Sign In
                 </Link>
-                <Link
-                  href="/register"
-                  className="text-xs sm:text-sm font-semibold bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 shadow-sm transition-colors"
-                >
+                <Link href="/register" className="btn btn-sm btn-primary">
                   Join
                 </Link>
               </div>
@@ -275,7 +275,9 @@ export function Navbar() {
 
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-100"
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileMenuOpen}
+              className="md:hidden inline-flex h-9 w-9 items-center justify-center text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -284,37 +286,47 @@ export function Navbar() {
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden py-4 border-t border-slate-100 space-y-3 animate-in slide-in-from-top-2 duration-150">
+          <div className="md:hidden pt-3 pb-5 border-t border-slate-100 space-y-4 animate-in fade-in slide-in-from-top-2 duration-150">
             <form onSubmit={handleSearch} className="relative flex items-center">
               <input
                 type="text"
-                placeholder="Search students or skills..."
+                placeholder="Search students or skills"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-12 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+                className="w-full h-11 pl-10 pr-14 text-sm bg-slate-100/80 border border-transparent rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 focus:bg-white text-slate-900 placeholder:text-slate-400"
               />
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" />
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" />
               <button
                 type="submit"
-                className="absolute right-1 px-2.5 py-1 text-xs font-semibold bg-emerald-600 text-white rounded-md"
+                aria-label="Search"
+                className="absolute right-1.5 h-8 px-3 text-xs font-semibold bg-emerald-600 text-white rounded-lg"
               >
                 Go
               </button>
             </form>
 
-            <div className="flex flex-col space-y-1 text-sm font-medium">
+            <div className="flex flex-col gap-1 text-sm font-medium">
               <Link
                 href="/explore"
                 onClick={() => setMobileMenuOpen(false)}
-                className="px-3 py-2 rounded-lg hover:bg-slate-50 text-slate-700"
+                className="px-3 py-2.5 rounded-lg hover:bg-slate-50 text-slate-700"
               >
                 Browse Student Talent
               </Link>
+              {!session?.user && status !== "loading" && (
+                <Link
+                  href="/register?role=STUDENT"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="px-3 py-2.5 rounded-lg hover:bg-slate-50 text-slate-700"
+                >
+                  Offer Skills
+                </Link>
+              )}
               {isClient && (
                 <Link
                   href="/dashboard/client/requests/new"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="px-3 py-2 rounded-lg bg-emerald-50 text-emerald-700 font-semibold"
+                  className="px-3 py-2.5 rounded-lg bg-emerald-50 text-emerald-700 font-semibold"
                 >
                   + Create Request Room
                 </Link>
@@ -323,7 +335,7 @@ export function Navbar() {
                 <Link
                   href="/dashboard/student/requests"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="px-3 py-2 rounded-lg bg-emerald-50 text-emerald-700 font-semibold"
+                  className="px-3 py-2.5 rounded-lg bg-emerald-50 text-emerald-700 font-semibold"
                 >
                   Discover Request Rooms
                 </Link>

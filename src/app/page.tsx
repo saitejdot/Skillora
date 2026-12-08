@@ -94,75 +94,68 @@ export default async function HomePage() {
   const { categories, students } = await getHomeData();
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen bg-white">
       {/* 1. Hero Section */}
       <HeroSearch />
 
       {/* 2. 10 Service Categories */}
-      <section className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <div className="flex items-end justify-between mb-8">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-600">
-              Explore Domains
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">
-              Service Categories
-            </h2>
+      <section className="section bg-slate-50 border-b border-slate-200/70">
+        <div className="page-container">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-10">
+            <div className="max-w-xl">
+              <span className="eyebrow">Explore Domains</span>
+              <h2 className="section-title mt-3">Service Categories</h2>
+              <p className="section-subtitle mt-3">
+                Find student providers by the kind of work you need.
+              </p>
+            </div>
+            <Link href="/explore" className="link-arrow shrink-0">
+              Browse All Talent <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
-          <Link
-            href="/explore"
-            className="text-xs sm:text-sm font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1 hover:underline"
-          >
-            Browse All Talent <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
-          {categories.map((cat) => (
-            <CategoryCard
-              key={cat.id}
-              name={cat.name}
-              slug={cat.slug}
-              description={cat.description}
-              icon={cat.icon}
-              count={cat._count?.subcategories ?? 0}
-              unitLabel="subcategories"
-            />
-          ))}
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+            {categories.map((cat) => (
+              <CategoryCard
+                key={cat.id}
+                name={cat.name}
+                slug={cat.slug}
+                description={cat.description}
+                icon={cat.icon}
+                count={cat._count?.subcategories ?? 0}
+                unitLabel="subcategories"
+              />
+            ))}
+          </div>
         </div>
       </section>
 
       {/* 3. Featured Student Providers */}
-      <section className="py-16 bg-white border-y border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-            <div>
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-600">
+      <section className="section bg-white">
+        <div className="page-container">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+            <div className="max-w-2xl">
+              <span className="eyebrow">
                 <GraduationCap className="w-3.5 h-3.5" />
                 <span>Verified University Creators</span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">
-                Featured Student Service Providers
-              </h2>
+              </span>
+              <h2 className="section-title mt-3">Featured Student Service Providers</h2>
+              <p className="section-subtitle mt-3">
+                See who they are, what they offer and where their prices start.
+              </p>
             </div>
-            <div className="flex items-center gap-4">
-              <Link
-                href="/dashboard/client/requests/new"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-colors"
-              >
-                <PlusCircle className="w-3.5 h-3.5" />
+            <div className="flex items-center gap-5 shrink-0">
+              <Link href="/dashboard/client/requests/new" className="btn btn-primary">
+                <PlusCircle className="w-4 h-4" />
                 <span>Create a Request Room</span>
               </Link>
-              <Link
-                href="/explore"
-                className="text-xs sm:text-sm font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1 hover:underline"
-              >
+              <Link href="/explore" className="link-arrow">
                 See all <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
             {students.map((student) => (
               <StudentCard key={student.id} studentProfile={student} />
             ))}
@@ -171,7 +164,9 @@ export default async function HomePage() {
       </section>
 
       {/* 4. How Request Rooms Work */}
-      <HowItWorks />
+      <div className="border-t border-slate-200/70">
+        <HowItWorks />
+      </div>
 
       {/* 5. Student Provider CTA */}
       <CtaBanner />

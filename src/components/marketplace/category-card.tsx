@@ -11,6 +11,7 @@ import {
   Briefcase,
   IndianRupee,
   Camera,
+  ArrowUpRight,
   LucideIcon,
 } from "lucide-react";
 
@@ -62,22 +63,28 @@ export function CategoryCard({
   return (
     <Link
       href={`/categories/${slug}`}
-      className="group relative flex flex-col items-start p-5 rounded-xl border border-slate-200 bg-white hover:border-emerald-500 hover:shadow-lg transition-all duration-200"
+      className="group surface-card card-interactive flex h-full flex-col p-4 sm:p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
     >
-      <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
-        <Icon className="w-6 h-6" />
+      <div className="flex items-start justify-between">
+        <div className="icon-tile transition-colors duration-200 group-hover:bg-emerald-600 group-hover:text-white group-hover:ring-emerald-600">
+          <Icon className="h-5 w-5" />
+        </div>
+        <ArrowUpRight
+          className="h-4 w-4 text-slate-300 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-emerald-600"
+          aria-hidden
+        />
       </div>
 
-      <h3 className="font-bold text-slate-900 text-sm group-hover:text-emerald-600 transition-colors">
+      <h3 className="mt-4 text-[15px] font-semibold leading-snug text-slate-900">
         {name}
       </h3>
 
-      <p className="text-xs text-slate-500 line-clamp-2 mt-1">
+      <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-slate-500">
         {description || `Discover top Indian student providers in ${name}.`}
       </p>
 
-      <span className="mt-3 text-[11px] font-semibold text-emerald-600 group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
-        {count} {unitLabel} &rarr;
+      <span className="mt-auto pt-4 text-xs font-medium text-slate-400 transition-colors group-hover:text-emerald-700">
+        {count} {unitLabel}
       </span>
     </Link>
   );
