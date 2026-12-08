@@ -11,8 +11,22 @@ const config: Config = {
     extend: {
       fontFamily: {
         sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
+        // Italic serif accent line, as in the reference hero.
+        display: ["var(--font-display)", "ui-serif", "Georgia", "serif"],
       },
       colors: {
+        // CertiScholar-derived palette
+        ink: {
+          DEFAULT: "#171717", // primary text, primary buttons
+          soft: "#27272a", // primary button hover
+          muted: "#52525b", // secondary text
+        },
+        surface: {
+          DEFAULT: "#f4f4f5", // light-grey sections and cards
+          deep: "#eaeaea", // inner panels on grey cards
+          band: "#eeeef0", // footer band
+        },
+        pill: "#e8e8eb", // active nav pill
         // Deep navy used for the hero and dark surfaces.
         navy: {
           700: "#1c2740",
@@ -65,6 +79,9 @@ const config: Config = {
         },
       },
       borderRadius: {
+        // Softer, larger card radii from the reference (22px cards, 26px panels)
+        "2xl": "1.375rem",
+        "3xl": "1.625rem",
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",

@@ -114,7 +114,7 @@ export default function StudentServicesOfferedPage() {
   if (loading) {
     return (
       <div className="py-20 flex flex-col items-center justify-center text-slate-400 gap-3">
-        <Loader2 className="w-8 h-8 animate-spin text-emerald-600" />
+        <Loader2 className="w-8 h-8 animate-spin text-emerald-700" />
         <span className="text-xs">Loading service offerings...</span>
       </div>
     );
@@ -123,7 +123,7 @@ export default function StudentServicesOfferedPage() {
   return (
     <div className="space-y-8 max-w-4xl">
       <div className="pb-4 border-b border-slate-200">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-semibold text-slate-900 tracking-tight">
           Services &amp; Subcategories Offered
         </h1>
         <p className="text-xs text-slate-500 mt-1">
@@ -134,10 +134,10 @@ export default function StudentServicesOfferedPage() {
       {/* Add Service Form */}
       <form
         onSubmit={handleSave}
-        className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4"
+        className="p-6 rounded-3xl bg-white border border-slate-200/70 shadow-[0_1px_3px_rgba(23,23,23,0.05)] space-y-4"
       >
-        <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-          <Plus className="w-4 h-4 text-emerald-600" />
+        <h3 className="font-semibold text-slate-900 text-sm flex items-center gap-2">
+          <Plus className="w-4 h-4 text-emerald-700" />
           Add Service Subcategory
         </h3>
 
@@ -148,20 +148,20 @@ export default function StudentServicesOfferedPage() {
         )}
         {message && (
           <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-700" />
             <span>{message}</span>
           </div>
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
               Category *
             </label>
             <select
               value={selectedCategoryId}
               onChange={(e) => handleCategoryChange(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+              className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
             >
               {categories.map((cat) => (
                 <option key={cat.id} value={cat.id}>
@@ -172,14 +172,14 @@ export default function StudentServicesOfferedPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
               Subcategory *
             </label>
             <select
               required
               value={subcategoryId}
               onChange={(e) => setSubcategoryId(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+              className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
             >
               {subcategories.map((sub: any) => (
                 <option key={sub.id} value={sub.id}>
@@ -192,7 +192,7 @@ export default function StudentServicesOfferedPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="sm:col-span-2">
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
               Headline Title
             </label>
             <input
@@ -200,12 +200,12 @@ export default function StudentServicesOfferedPage() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. High-Retention Reels & Shorts Editing"
-              className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+              className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
               Typical Starting Budget (₹ INR)
             </label>
             <input
@@ -215,13 +215,13 @@ export default function StudentServicesOfferedPage() {
               value={startingPrice}
               onChange={(e) => setStartingPrice(e.target.value)}
               placeholder="e.g. 1500"
-              className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+              className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+          <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
             Capabilities &amp; Deliverables *
           </label>
           <textarea
@@ -231,7 +231,7 @@ export default function StudentServicesOfferedPage() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Describe what you deliver in this subcategory, tools used, and sample turnaround..."
-            className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+            className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
           />
         </div>
 
@@ -239,7 +239,7 @@ export default function StudentServicesOfferedPage() {
           <button
             type="submit"
             disabled={saving || !subcategoryId}
-            className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm transition-colors flex items-center gap-2"
+            className="px-5 py-2.5 bg-ink hover:bg-ink-soft text-white font-semibold text-xs rounded-full transition-colors flex items-center gap-2"
           >
             {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             <span>Save Service Offering</span>
@@ -249,11 +249,11 @@ export default function StudentServicesOfferedPage() {
 
       {/* Active Offerings */}
       <div className="space-y-4">
-        <h2 className="text-lg font-bold text-slate-900">
+        <h2 className="text-lg font-semibold text-slate-900">
           Your Active Services ({services.length})
         </h2>
         {services.length === 0 ? (
-          <div className="py-12 text-center rounded-2xl bg-white border border-slate-200 p-8">
+          <div className="py-12 text-center rounded-2xl bg-white border border-slate-200/70 p-8">
             <Briefcase className="w-10 h-10 text-slate-300 mx-auto mb-2" />
             <p className="text-xs text-slate-500">
               Add at least one subcategory above to start appearing in client discovery and qualifying for Request Rooms.
@@ -264,11 +264,11 @@ export default function StudentServicesOfferedPage() {
             {services.map((svc) => (
               <div
                 key={svc.id}
-                className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col justify-between gap-3"
+                className="p-5 rounded-2xl bg-white border border-slate-200/70 shadow-[0_1px_3px_rgba(23,23,23,0.05)] flex flex-col justify-between gap-3"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">
+                    <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">
                       {svc.subcategory.category.name} • {svc.subcategory.name}
                     </span>
                     <button
@@ -279,7 +279,7 @@ export default function StudentServicesOfferedPage() {
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
-                  <h4 className="font-bold text-slate-900 text-sm">
+                  <h4 className="font-semibold text-slate-900 text-sm">
                     {svc.title || svc.subcategory.name}
                   </h4>
                   <p className="text-xs text-slate-600 leading-relaxed">
@@ -289,7 +289,7 @@ export default function StudentServicesOfferedPage() {
 
                 <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
                   <span className="text-slate-400">Typical Starting Price</span>
-                  <span className="font-black text-slate-900">
+                  <span className="font-semibold text-slate-900">
                     {svc.startingPrice
                       ? formatPrice(svc.startingPrice)
                       : "Quote per Request"}

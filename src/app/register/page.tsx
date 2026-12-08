@@ -70,17 +70,15 @@ function RegisterForm() {
   };
 
   return (
-    <div className="w-full max-w-md p-8 bg-white rounded-2xl border border-slate-200 shadow-xl">
+    <div className="w-full max-w-md auth-card">
       <div className="text-center mb-6">
-        <Link href="/" className="inline-flex items-center gap-2 mb-3">
-          <div className="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center text-white font-extrabold text-lg shadow-sm">
-            S
-          </div>
-          <span className="font-black text-2xl tracking-tight text-slate-900">
-            Skillora<span className="text-emerald-500">.</span>
+        <Link href="/" className="inline-flex items-center gap-2.5 mb-6">
+          <span className="brand-mark">S</span>
+          <span className="text-xl font-semibold tracking-tight text-ink">
+            Skillora
           </span>
         </Link>
-        <h2 className="text-xl font-bold text-slate-900">Create an Account</h2>
+        <h1 className="text-[1.75rem] font-medium leading-tight tracking-[-0.04em] text-ink">Create an account</h1>
         <p className="text-xs text-slate-500 mt-1">
           Join India&apos;s student freelance marketplace
         </p>
@@ -93,11 +91,11 @@ function RegisterForm() {
       )}
 
       {/* Role Selector */}
-      <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-5">
+      <div className="mb-5 grid grid-cols-2 gap-1 rounded-full bg-pill p-1">
         <button
           type="button"
           onClick={() => setRole("CLIENT")}
-          className={`flex items-center justify-center gap-2 py-2 text-xs font-bold rounded-lg transition-all ${
+          className={`flex items-center justify-center gap-2 rounded-full py-2 text-xs font-semibold transition-all ${
             role === "CLIENT"
               ? "bg-white text-slate-900 shadow-sm"
               : "text-slate-600 hover:text-slate-900"
@@ -109,20 +107,20 @@ function RegisterForm() {
         <button
           type="button"
           onClick={() => setRole("STUDENT")}
-          className={`flex items-center justify-center gap-2 py-2 text-xs font-bold rounded-lg transition-all ${
+          className={`flex items-center justify-center gap-2 rounded-full py-2 text-xs font-semibold transition-all ${
             role === "STUDENT"
               ? "bg-white text-emerald-800 shadow-sm"
               : "text-slate-600 hover:text-slate-900"
           }`}
         >
-          <GraduationCap className="w-4 h-4 text-emerald-600" />
+          <GraduationCap className="w-4 h-4 text-emerald-700" />
           <span>Student (Offer Skills)</span>
         </button>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+          <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
             Full Name *
           </label>
           <input
@@ -131,12 +129,12 @@ function RegisterForm() {
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             placeholder="e.g. Aarav Sharma"
-            className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+            className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200/70 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+          <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
             Email Address *
           </label>
           <input
@@ -145,12 +143,12 @@ function RegisterForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="e.g. aarav.sharma@lpu.in"
-            className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+            className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200/70 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+          <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
             Mobile Number (Private — unlocked only on match)
           </label>
           <input
@@ -158,13 +156,13 @@ function RegisterForm() {
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="+91-9876543210"
-            className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+            className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200/70 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
           />
         </div>
 
         {role === "STUDENT" ? (
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
               College / University *
             </label>
             <input
@@ -173,12 +171,12 @@ function RegisterForm() {
               value={university}
               onChange={(e) => setUniversity(e.target.value)}
               placeholder="e.g. Lovely Professional University"
-              className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+              className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200/70 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
             />
           </div>
         ) : (
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
               Organization / Company (Optional)
             </label>
             <input
@@ -186,13 +184,13 @@ function RegisterForm() {
               value={organizationName}
               onChange={(e) => setOrganizationName(e.target.value)}
               placeholder="e.g. TechPulse Delhi Pvt. Ltd."
-              className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+              className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200/70 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
             />
           </div>
         )}
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+          <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
             Password *
           </label>
           <input
@@ -202,14 +200,14 @@ function RegisterForm() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Minimum 6 characters"
-            className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+            className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200/70 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
           />
         </div>
 
         <button
           type="submit"
           disabled={loading}
-          className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-sm rounded-xl transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50"
+          className="w-full py-3 px-4 bg-ink hover:bg-ink-soft active:bg-black text-white font-semibold text-sm rounded-full transition-all flex items-center justify-center gap-2 disabled:opacity-50"
         >
           {loading ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -224,7 +222,7 @@ function RegisterForm() {
 
       <p className="mt-6 text-center text-xs text-slate-500">
         Already have an account?{" "}
-        <Link href="/login" className="font-bold text-emerald-600 hover:underline">
+        <Link href="/login" className="font-semibold text-emerald-700 hover:underline">
           Sign In
         </Link>
       </p>
@@ -234,8 +232,8 @@ function RegisterForm() {
 
 export default function RegisterPage() {
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
-      <Suspense fallback={<Loader2 className="w-8 h-8 animate-spin text-emerald-600" />}>
+    <div className="auth-shell">
+      <Suspense fallback={<Loader2 className="w-8 h-8 animate-spin text-emerald-700" />}>
         <RegisterForm />
       </Suspense>
     </div>

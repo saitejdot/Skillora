@@ -54,7 +54,7 @@ export default function AdminRequestsAndReportsPage() {
   if (loading) {
     return (
       <div className="py-20 flex flex-col items-center justify-center text-slate-400 gap-3">
-        <Loader2 className="w-8 h-8 animate-spin text-emerald-600" />
+        <Loader2 className="w-8 h-8 animate-spin text-emerald-700" />
         <span className="text-xs">Loading Request Rooms &amp; moderation reports...</span>
       </div>
     );
@@ -64,7 +64,7 @@ export default function AdminRequestsAndReportsPage() {
     <div className="space-y-10">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-semibold text-slate-900 tracking-tight">
             Request Rooms &amp; Moderation ({requests.length})
           </h1>
           <p className="text-xs text-slate-500 mt-1">
@@ -84,14 +84,14 @@ export default function AdminRequestsAndReportsPage() {
             placeholder="Search rooms or clients..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 text-xs bg-white border border-slate-200 rounded-xl"
+            className="w-full pl-9 pr-4 py-2 text-xs bg-white border border-slate-200/70 rounded-xl"
           />
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
         </form>
       </div>
 
       {/* Request Rooms Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+      <div className="bg-white rounded-2xl border border-slate-200/70 shadow-[0_1px_3px_rgba(23,23,23,0.05)] overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px]">
             <tr>
@@ -107,7 +107,7 @@ export default function AdminRequestsAndReportsPage() {
           <tbody className="divide-y divide-slate-100">
             {requests.map((r) => (
               <tr key={r.id} className="hover:bg-slate-50">
-                <td className="px-5 py-4 font-bold text-slate-900 max-w-xs truncate">
+                <td className="px-5 py-4 font-semibold text-slate-900 max-w-xs truncate">
                   {r.title}
                 </td>
                 <td className="px-5 py-4 text-slate-600">
@@ -117,14 +117,14 @@ export default function AdminRequestsAndReportsPage() {
                   {r.clientProfile?.organizationName ||
                     r.clientProfile?.user?.fullName}
                 </td>
-                <td className="px-5 py-4 font-black text-slate-900">
+                <td className="px-5 py-4 font-semibold text-slate-900">
                   {formatPrice(r.maxBudget)}
                 </td>
                 <td className="px-5 py-4 text-slate-600">
                   {r._count?.proposals || 0}
                 </td>
                 <td className="px-5 py-4">
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-slate-100 text-slate-700">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-slate-100 text-slate-700">
                     {r.status}
                   </span>
                 </td>
@@ -132,14 +132,14 @@ export default function AdminRequestsAndReportsPage() {
                   {r.status === "OPEN" ? (
                     <button
                       onClick={() => handleModerateRoom(r.id, "CLOSED")}
-                      className="px-3 py-1 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 text-xs font-bold"
+                      className="px-3 py-1 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 text-xs font-semibold"
                     >
                       Close Room
                     </button>
                   ) : r.status === "CLOSED" ? (
                     <button
                       onClick={() => handleModerateRoom(r.id, "OPEN")}
-                      className="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-bold"
+                      className="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-semibold"
                     >
                       Reopen
                     </button>
@@ -155,12 +155,12 @@ export default function AdminRequestsAndReportsPage() {
 
       {/* Reports Moderation */}
       <div className="space-y-4">
-        <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+        <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
           <AlertTriangle className="w-5 h-5 text-amber-600" />
           Platform Reports ({reports.length})
         </h2>
         {reports.length === 0 ? (
-          <div className="p-8 text-center rounded-2xl bg-white border border-slate-200 text-xs text-slate-400">
+          <div className="p-8 text-center rounded-2xl bg-white border border-slate-200/70 text-xs text-slate-400">
             No user or Request Room reports submitted.
           </div>
         ) : (
@@ -168,14 +168,14 @@ export default function AdminRequestsAndReportsPage() {
             {reports.map((rep) => (
               <div
                 key={rep.id}
-                className="p-5 rounded-2xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs"
+                className="p-5 rounded-2xl bg-white border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs"
               >
                 <div className="space-y-1">
-                  <p className="font-bold text-slate-900">
+                  <p className="font-semibold text-slate-900">
                     Reported by {rep.reporter?.fullName} • {formatDate(rep.createdAt)}
                   </p>
                   <p className="text-slate-700">{rep.reason}</p>
-                  <span className="inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                  <span className="inline-block text-[10px] font-semibold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-700">
                     {rep.status}
                   </span>
                 </div>
@@ -183,13 +183,13 @@ export default function AdminRequestsAndReportsPage() {
                   <div className="flex gap-2">
                     <button
                       onClick={() => handleResolveReport(rep.id, "RESOLVED")}
-                      className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold"
+                      className="px-3 py-1.5 rounded-full bg-ink text-white font-semibold"
                     >
                       Mark Resolved
                     </button>
                     <button
                       onClick={() => handleResolveReport(rep.id, "DISMISSED")}
-                      className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-bold"
+                      className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold"
                     >
                       Dismiss
                     </button>

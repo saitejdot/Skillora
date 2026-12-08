@@ -83,14 +83,14 @@ export function NotificationBell() {
       >
         <Bell className="w-5 h-5" />
         {unreadCount > 0 && (
-          <span className="absolute top-1 right-1 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-emerald-600 text-[10px] font-bold text-white ring-2 ring-white">
+          <span className="absolute top-1 right-1 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-ink text-[10px] font-semibold text-white ring-2 ring-white">
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl border border-slate-200 bg-white shadow-xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
+        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl border border-slate-200/70 bg-white shadow-[0_1px_3px_rgba(23,23,23,0.05)] z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 bg-slate-50">
             <div className="flex items-center gap-2">
               <span className="font-semibold text-slate-900 text-sm">Notifications</span>
@@ -103,7 +103,7 @@ export function NotificationBell() {
             {unreadCount > 0 && (
               <button
                 onClick={() => handleMarkAsRead()}
-                className="text-xs text-emerald-600 hover:text-emerald-700 font-medium flex items-center gap-1"
+                className="text-xs text-emerald-700 hover:text-emerald-700 font-medium flex items-center gap-1"
               >
                 <CheckCheck className="w-3.5 h-3.5" />
                 Mark all read
@@ -130,7 +130,7 @@ export function NotificationBell() {
                       {item.title}
                     </span>
                     {!item.isRead && (
-                      <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0 mt-1" />
+                      <span className="w-2 h-2 rounded-full bg-emerald-700 shrink-0 mt-1" />
                     )}
                   </div>
                   <p className="text-xs text-slate-600 line-clamp-2">
@@ -150,7 +150,7 @@ export function NotificationBell() {
                       <Link
                         href={item.link}
                         onClick={() => setIsOpen(false)}
-                        className="text-emerald-600 hover:underline flex items-center gap-0.5"
+                        className="text-emerald-700 hover:underline flex items-center gap-0.5"
                       >
                         View <ExternalLink className="w-3 h-3" />
                       </Link>

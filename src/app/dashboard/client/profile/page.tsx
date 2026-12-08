@@ -87,7 +87,7 @@ export default function ClientProfilePage() {
   if (loading) {
     return (
       <div className="py-20 flex flex-col items-center justify-center text-slate-400 gap-3">
-        <Loader2 className="w-8 h-8 animate-spin text-emerald-600" />
+        <Loader2 className="w-8 h-8 animate-spin text-emerald-700" />
         <span className="text-xs">Loading client profile...</span>
       </div>
     );
@@ -96,7 +96,7 @@ export default function ClientProfilePage() {
   return (
     <div className="space-y-8 max-w-3xl">
       <div className="pb-4 border-b border-slate-200">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-semibold text-slate-900 tracking-tight">
           Client Profile Settings
         </h1>
         <p className="text-xs text-slate-500 mt-1">
@@ -106,12 +106,12 @@ export default function ClientProfilePage() {
 
       <form
         onSubmit={handleSave}
-        className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-5"
+        className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200/70 shadow-[0_1px_3px_rgba(23,23,23,0.05)] space-y-5"
       >
         <div className="flex items-center gap-4 pb-4 border-b border-slate-100">
           <Avatar fallback={fullName} size="lg" />
           <div>
-            <p className="font-bold text-slate-900 text-base">{fullName}</p>
+            <p className="font-semibold text-slate-900 text-base">{fullName}</p>
             <p className="text-xs text-slate-500">{email}</p>
             <p className="text-[11px] text-emerald-700 flex items-center gap-1 mt-1">
               <Lock className="w-3 h-3" />
@@ -128,14 +128,14 @@ export default function ClientProfilePage() {
         )}
         {saved && (
           <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-700" />
             <span>Client profile updated!</span>
           </div>
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
               Full Name *
             </label>
             <input
@@ -143,12 +143,12 @@ export default function ClientProfilePage() {
               required
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
               Mobile Number (Private)
             </label>
             <input
@@ -156,14 +156,14 @@ export default function ClientProfilePage() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+91-9811102001"
-              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
               Organization Name (Optional)
             </label>
             <input
@@ -171,12 +171,12 @@ export default function ClientProfilePage() {
               value={organizationName}
               onChange={(e) => setOrganizationName(e.target.value)}
               placeholder="e.g. TechPulse Delhi Pvt. Ltd."
-              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
               Website (Optional)
             </label>
             <input
@@ -184,13 +184,13 @@ export default function ClientProfilePage() {
               value={website}
               onChange={(e) => setWebsite(e.target.value)}
               placeholder="https://..."
-              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+          <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
             Short Biography
           </label>
           <textarea
@@ -198,7 +198,7 @@ export default function ClientProfilePage() {
             value={bio}
             onChange={(e) => setBio(e.target.value)}
             placeholder="Tell students briefly about your team or startup..."
-            className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+            className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
           />
         </div>
 
@@ -206,7 +206,7 @@ export default function ClientProfilePage() {
           <button
             type="submit"
             disabled={saving}
-            className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md flex items-center gap-2"
+            className="px-6 py-2.5 bg-ink hover:bg-ink-soft text-white font-semibold text-xs rounded-full flex items-center gap-2"
           >
             {saving && <Loader2 className="w-4 h-4 animate-spin" />}
             <span>Save Client Profile</span>

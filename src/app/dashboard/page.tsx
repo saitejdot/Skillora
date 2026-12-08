@@ -26,7 +26,7 @@ export default function DashboardRedirectPage() {
 
   return (
     <div className="py-20 flex items-center justify-center">
-      <Loader2 className="w-8 h-8 animate-spin text-emerald-600" />
+      <Loader2 className="w-8 h-8 animate-spin text-emerald-700" />
     </div>
   );
 }

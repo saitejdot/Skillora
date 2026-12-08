@@ -232,7 +232,7 @@ export default function StudentProfileManagementPage() {
   if (loading) {
     return (
       <div className="py-20 flex flex-col items-center justify-center text-slate-400 gap-3">
-        <Loader2 className="w-8 h-8 animate-spin text-emerald-600" />
+        <Loader2 className="w-8 h-8 animate-spin text-emerald-700" />
         <span className="text-xs">Loading student profile...</span>
       </div>
     );
@@ -242,7 +242,7 @@ export default function StudentProfileManagementPage() {
     <div className="space-y-8 max-w-4xl">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-semibold text-slate-900 tracking-tight">
             Student Profile &amp; Verification
           </h1>
           <p className="text-xs text-slate-500 mt-1">
@@ -254,7 +254,7 @@ export default function StudentProfileManagementPage() {
           <Link
             href={`/students/${studentProfileId}`}
             target="_blank"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold shadow-sm transition-colors self-start"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200/70 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold shadow-[0_1px_3px_rgba(23,23,23,0.05)] transition-colors self-start"
           >
             <span>View Public Profile</span>
             <ExternalLink className="w-3.5 h-3.5" />
@@ -265,7 +265,7 @@ export default function StudentProfileManagementPage() {
       {/* Main Profile Form */}
       <form
         onSubmit={handleSaveProfile}
-        className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-6"
+        className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200/70 shadow-[0_1px_3px_rgba(23,23,23,0.05)] space-y-6"
       >
         <div className="flex items-center gap-4 pb-4 border-b border-slate-100">
           <Avatar
@@ -273,12 +273,12 @@ export default function StudentProfileManagementPage() {
             size="xl"
           />
           <div>
-            <h2 className="font-bold text-slate-900 text-base">{fullName}</h2>
+            <h2 className="font-semibold text-slate-900 text-base">{fullName}</h2>
             <p className="text-xs text-slate-500">{userStatus?.email}</p>
             <div className="mt-1.5 flex items-center gap-2">
               {userStatus?.isVerified ? (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
                   Verified Student
                 </span>
               ) : (
@@ -302,14 +302,14 @@ export default function StudentProfileManagementPage() {
 
         {saveSuccess && (
           <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-700" />
             <span>Profile saved successfully!</span>
           </div>
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
               Full Name *
             </label>
             <input
@@ -317,12 +317,12 @@ export default function StudentProfileManagementPage() {
               required
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+              className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
               Private Mobile Number (India)
             </label>
             <input
@@ -330,14 +330,14 @@ export default function StudentProfileManagementPage() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+91-9876543210"
-              className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+              className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
               University / College
             </label>
             <input
@@ -345,12 +345,12 @@ export default function StudentProfileManagementPage() {
               value={university}
               onChange={(e) => setUniversity(e.target.value)}
               placeholder="e.g. Lovely Professional University"
-              className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+              className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
               Degree / Program
             </label>
             <input
@@ -358,14 +358,14 @@ export default function StudentProfileManagementPage() {
               value={degree}
               onChange={(e) => setDegree(e.target.value)}
               placeholder="e.g. B.Tech Computer Science"
-              className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+              className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="sm:col-span-2">
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
               Department
             </label>
             <input
@@ -373,12 +373,12 @@ export default function StudentProfileManagementPage() {
               value={department}
               onChange={(e) => setDepartment(e.target.value)}
               placeholder="e.g. School of Computer Science"
-              className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+              className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
               Graduation Year
             </label>
             <input
@@ -387,13 +387,13 @@ export default function StudentProfileManagementPage() {
               max={2035}
               value={graduationYear}
               onChange={(e) => setGraduationYear(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+              className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+          <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
             Short Biography
           </label>
           <textarea
@@ -401,12 +401,12 @@ export default function StudentProfileManagementPage() {
             value={bio}
             onChange={(e) => setBio(e.target.value)}
             placeholder="Summarize your craft, location in India, and areas you help clients with..."
-            className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+            className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+          <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
             Experience Summary
           </label>
           <textarea
@@ -414,13 +414,13 @@ export default function StudentProfileManagementPage() {
             value={experience}
             onChange={(e) => setExperience(e.target.value)}
             placeholder="Internships, campus club projects, or past freelance work..."
-            className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+            className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
           />
         </div>
 
         {/* Skills */}
         <div>
-          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+          <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
             Skills
           </label>
           <div className="flex gap-2 mb-2">
@@ -435,12 +435,12 @@ export default function StudentProfileManagementPage() {
                 }
               }}
               placeholder="e.g. Next.js, Premiere Pro, Figma"
-              className="flex-1 px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+              className="flex-1 px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
             />
             <button
               type="button"
               onClick={handleAddSkill}
-              className="px-4 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl hover:bg-slate-800 flex items-center gap-1"
+              className="px-4 py-2 bg-ink text-white text-xs font-semibold rounded-full hover:bg-ink-soft flex items-center gap-1"
             >
               <Plus className="w-3.5 h-3.5" /> Add
             </button>
@@ -464,7 +464,7 @@ export default function StudentProfileManagementPage() {
         {/* Links */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
           <div>
-            <label className="block text-[11px] font-bold text-slate-600 mb-1 flex items-center gap-1">
+            <label className="block text-[11px] font-semibold text-slate-600 mb-1 flex items-center gap-1">
               <Globe className="w-3.5 h-3.5" /> Portfolio URL
             </label>
             <input
@@ -472,11 +472,11 @@ export default function StudentProfileManagementPage() {
               value={portfolioUrl}
               onChange={(e) => setPortfolioUrl(e.target.value)}
               placeholder="https://behance.net/..."
-              className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+              className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-slate-600 mb-1 flex items-center gap-1">
+            <label className="block text-[11px] font-semibold text-slate-600 mb-1 flex items-center gap-1">
               <Github className="w-3.5 h-3.5" /> GitHub URL
             </label>
             <input
@@ -484,11 +484,11 @@ export default function StudentProfileManagementPage() {
               value={githubUrl}
               onChange={(e) => setGithubUrl(e.target.value)}
               placeholder="https://github.com/..."
-              className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+              className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-slate-600 mb-1 flex items-center gap-1">
+            <label className="block text-[11px] font-semibold text-slate-600 mb-1 flex items-center gap-1">
               <Linkedin className="w-3.5 h-3.5" /> LinkedIn URL
             </label>
             <input
@@ -496,7 +496,7 @@ export default function StudentProfileManagementPage() {
               value={linkedinUrl}
               onChange={(e) => setLinkedinUrl(e.target.value)}
               placeholder="https://linkedin.com/in/..."
-              className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+              className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
             />
           </div>
         </div>
@@ -506,7 +506,7 @@ export default function StudentProfileManagementPage() {
             type="checkbox"
             checked={isPublic}
             onChange={(e) => setIsPublic(e.target.checked)}
-            className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+            className="rounded border-slate-300 text-emerald-700 focus:ring-ink/5"
           />
           <span>List my public profile in client discovery directories</span>
         </label>
@@ -515,7 +515,7 @@ export default function StudentProfileManagementPage() {
           <button
             type="submit"
             disabled={saving}
-            className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center gap-2 disabled:opacity-50"
+            className="px-6 py-2.5 bg-ink hover:bg-ink-soft text-white font-semibold text-xs rounded-full transition-all flex items-center gap-2 disabled:opacity-50"
           >
             {saving && <Loader2 className="w-4 h-4 animate-spin" />}
             <span>Save Profile</span>
@@ -524,11 +524,11 @@ export default function StudentProfileManagementPage() {
       </form>
 
       {/* Campus Verification */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-5">
+      <div className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200/70 shadow-[0_1px_3px_rgba(23,23,23,0.05)] space-y-5">
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1">
-            <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
-              <GraduationCap className="w-5 h-5 text-emerald-600" />
+            <h3 className="font-semibold text-slate-900 text-base flex items-center gap-2">
+              <GraduationCap className="w-5 h-5 text-emerald-700" />
               College Student Verification
             </h3>
             <p className="text-xs text-slate-500">
@@ -536,7 +536,7 @@ export default function StudentProfileManagementPage() {
             </p>
           </div>
           <span
-            className={`text-[10px] font-bold px-2.5 py-1 rounded-full uppercase ${
+            className={`text-[10px] font-semibold px-2.5 py-1 rounded-full uppercase ${
               userStatus?.verificationStatus === "APPROVED"
                 ? "bg-emerald-100 text-emerald-800"
                 : userStatus?.verificationStatus === "PENDING"
@@ -550,7 +550,7 @@ export default function StudentProfileManagementPage() {
 
         {userStatus?.isVerified ? (
           <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center gap-3 text-emerald-900 text-xs font-medium">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+            <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0" />
             <span>Your college student identity is verified.</span>
           </div>
         ) : userStatus?.verificationStatus === "PENDING" ? (
@@ -567,7 +567,7 @@ export default function StudentProfileManagementPage() {
             )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
                   Student ID / Registration No. *
                 </label>
                 <input
@@ -576,13 +576,13 @@ export default function StudentProfileManagementPage() {
                   value={studentIdNumber}
                   onChange={(e) => setStudentIdNumber(e.target.value)}
                   placeholder="e.g. 12204567"
-                  className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+                  className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
                 />
               </div>
               <div>
                 <label
                   htmlFor="id-card-file"
-                  className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1"
+                  className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1"
                 >
                   College ID Card (image or PDF) *
                 </label>
@@ -590,7 +590,7 @@ export default function StudentProfileManagementPage() {
                   htmlFor="id-card-file"
                   className="flex items-center gap-2 w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-dashed border-slate-300 rounded-xl cursor-pointer hover:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500 text-slate-700"
                 >
-                  <Upload className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <Upload className="w-4 h-4 text-emerald-700 shrink-0" />
                   <span className="truncate">
                     {idCardFile ? idCardFile.name : "Choose JPG, PNG, WebP or PDF"}
                   </span>
@@ -632,7 +632,7 @@ export default function StudentProfileManagementPage() {
               <button
                 type="submit"
                 disabled={verifying}
-                className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-sm transition-colors flex items-center gap-2"
+                className="px-5 py-2.5 bg-ink hover:bg-ink-soft text-white font-semibold text-xs rounded-full transition-colors flex items-center gap-2"
               >
                 {verifying && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 <span>Submit for Verification</span>

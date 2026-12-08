@@ -3,13 +3,19 @@
 import React, { useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { signIn } from "next-auth/react";
-import { Loader2, ArrowRight, ShieldCheck, Sparkles, GraduationCap } from "lucide-react";
+import { getSession, signIn } from "next-auth/react";
+import { Loader2, ArrowRight, ShieldCheck, Sparkles, GraduationCap, Info } from "lucide-react";
+import { AppRole, postLoginDestination } from "@/lib/roles";
+
+// Demo accounts exist only when the seed script has been run against the
+// database, so the shortcuts are shown only when that is explicitly enabled.
+const SHOW_DEMO_LOGINS = process.env.NEXT_PUBLIC_SHOW_DEMO_LOGINS === "true";
 
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/";
+  const requestedUrl = searchParams.get("callbackUrl");
+  const notice = searchParams.get("message");
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -32,7 +38,11 @@ function LoginForm() {
         setError(res.error);
         setLoading(false);
       } else {
-        router.push(callbackUrl);
+        // Route by the signed-in user's role: students land on their
+        // dashboard; other roles keep their previous destination.
+        const session = await getSession();
+        const role = (session?.user?.role as AppRole | undefined) ?? null;
+        router.push(postLoginDestination(role, requestedUrl));
         router.refresh();
       }
     } catch (err: any) {
@@ -47,72 +57,82 @@ function LoginForm() {
   };
 
   return (
-    <div className="w-full max-w-md p-8 bg-white rounded-2xl border border-slate-200 shadow-xl">
+    <div className="w-full max-w-md auth-card">
       <div className="text-center mb-8">
-        <Link href="/" className="inline-flex items-center gap-2 mb-4">
-          <div className="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center text-white font-extrabold text-lg shadow-sm">
-            S
-          </div>
-          <span className="font-black text-2xl tracking-tight text-slate-900">
-            Skillora<span className="text-emerald-500">.</span>
+        <Link href="/" className="inline-flex items-center gap-2.5 mb-6">
+          <span className="brand-mark">S</span>
+          <span className="text-xl font-semibold tracking-tight text-ink">
+            Skillora
           </span>
         </Link>
-        <h2 className="text-xl font-bold text-slate-900">Welcome Back</h2>
-        <p className="text-xs text-slate-500 mt-1">
+        <h1 className="text-[1.75rem] font-medium tracking-tight text-ink leading-tight">
+          Welcome back
+        </h1>
+        <p className="text-sm text-ink-muted mt-2">
           Sign in to your Skillora student or client account
         </p>
       </div>
 
+      {notice && !error && (
+        <div className="mb-6 flex items-start gap-2 p-3 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-800 text-sm">
+          <Info className="w-4 h-4 mt-0.5 shrink-0" />
+          <span>{notice}</span>
+        </div>
+      )}
+
       {error && (
-        <div className="mb-6 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
+        <div role="alert" className="mb-6 p-3 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
           {error}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-5">
         <div>
-          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-            Email Address
+          <label htmlFor="login-email" className="field-label">
+            Email address
           </label>
           <input
+            id="login-email"
             type="email"
             required
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@university.edu.in"
-            className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+            className="field-input"
           />
         </div>
 
         <div>
-          <div className="flex items-center justify-between mb-1.5">
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+          <div className="flex items-center justify-between">
+            <label htmlFor="login-password" className="field-label">
               Password
             </label>
             <Link
               href="/forgot-password"
-              className="text-xs text-emerald-600 hover:underline font-semibold"
+              className="text-xs font-medium text-ink-muted hover:text-ink underline-offset-4 hover:underline mb-2"
             >
               Forgot password?
             </Link>
           </div>
           <input
+            id="login-password"
             type="password"
             required
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
-            className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+            className="field-input"
           />
         </div>
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-sm rounded-xl transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50"
-        >
+        <button type="submit" disabled={loading} className="btn btn-lg btn-primary w-full">
           {loading ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" />
+              <span>Signing in…</span>
+            </>
           ) : (
             <>
               <span>Sign In</span>
@@ -122,42 +142,41 @@ function LoginForm() {
         </button>
       </form>
 
-      {/* Demo Accounts */}
-      <div className="mt-8 pt-6 border-t border-slate-100">
-        <span className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2.5 text-center">
-          Demo Testing Accounts (India)
-        </span>
-        <div className="grid grid-cols-3 gap-2 text-xs">
-          <button
-            type="button"
-            onClick={() => handleQuickLogin("aarav.sharma@lpu.in", "password123")}
-            className="p-2 rounded-lg border border-emerald-200 bg-emerald-50/50 hover:bg-emerald-50 text-emerald-800 font-semibold transition-colors text-center"
-          >
-            <GraduationCap className="w-4 h-4 mx-auto mb-1 text-emerald-600" />
-            Student
-          </button>
-          <button
-            type="button"
-            onClick={() => handleQuickLogin("vikram.malhotra@client.in", "password123")}
-            className="p-2 rounded-lg border border-indigo-200 bg-indigo-50/50 hover:bg-indigo-50 text-indigo-800 font-semibold transition-colors text-center"
-          >
-            <Sparkles className="w-4 h-4 mx-auto mb-1 text-indigo-600" />
-            Client
-          </button>
-          <button
-            type="button"
-            onClick={() => handleQuickLogin("admin@skillora.edu", "admin123")}
-            className="p-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold transition-colors text-center"
-          >
-            <ShieldCheck className="w-4 h-4 mx-auto mb-1 text-slate-600" />
-            Admin
-          </button>
+      {SHOW_DEMO_LOGINS && (
+        <div className="mt-8 pt-6 border-t border-slate-200/70">
+          <span className="block tag-mono text-center mb-3">{"{ demo accounts }"}</span>
+          <div className="grid grid-cols-3 gap-2 text-xs">
+            <button
+              type="button"
+              onClick={() => handleQuickLogin("aarav.sharma@lpu.in", "password123")}
+              className="p-2.5 rounded-2xl bg-surface hover:bg-white border border-slate-200/60 text-ink font-medium transition-colors text-center"
+            >
+              <GraduationCap className="w-4 h-4 mx-auto mb-1 text-emerald-700" />
+              Student
+            </button>
+            <button
+              type="button"
+              onClick={() => handleQuickLogin("vikram.malhotra@client.in", "password123")}
+              className="p-2.5 rounded-2xl bg-surface hover:bg-white border border-slate-200/60 text-ink font-medium transition-colors text-center"
+            >
+              <Sparkles className="w-4 h-4 mx-auto mb-1 text-emerald-700" />
+              Client
+            </button>
+            <button
+              type="button"
+              onClick={() => handleQuickLogin("admin@skillora.edu", "admin123")}
+              className="p-2.5 rounded-2xl bg-surface hover:bg-white border border-slate-200/60 text-ink font-medium transition-colors text-center"
+            >
+              <ShieldCheck className="w-4 h-4 mx-auto mb-1 text-emerald-700" />
+              Admin
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
-      <p className="mt-6 text-center text-xs text-slate-500">
+      <p className="mt-8 text-center text-sm text-ink-muted">
         Don&apos;t have an account yet?{" "}
-        <Link href="/register" className="font-bold text-emerald-600 hover:underline">
+        <Link href="/register" className="font-semibold text-ink underline-offset-4 hover:underline">
           Join Skillora
         </Link>
       </p>
@@ -167,7 +186,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
+    <div className="auth-shell">
       <Suspense fallback={<Loader2 className="w-8 h-8 animate-spin text-emerald-600" />}>
         <LoginForm />
       </Suspense>

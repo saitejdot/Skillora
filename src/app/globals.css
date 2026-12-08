@@ -5,7 +5,7 @@
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --foreground: 0 0% 9%; /* ink #171717 */
 
     --card: 0 0% 100%;
     --card-foreground: 222.2 84% 4.9%;
@@ -13,14 +13,14 @@
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
 
-    --primary: 158 84% 38%; /* Emerald #0ca678 / #10b981 */
+    --primary: 0 0% 9%; /* ink #171717 */
     --primary-foreground: 210 40% 98%;
 
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 240 5% 96%; /* #f4f4f5 */
+    --muted-foreground: 240 5% 34%; /* #52525b */
 
     --accent: 210 40% 96.1%;
     --accent-foreground: 222.2 47.4% 11.2%;
@@ -30,7 +30,7 @@
 
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 158 84% 38%;
+    --ring: 0 0% 9%;
 
     --radius: 0.625rem;
   }
@@ -77,83 +77,162 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Skillora design system: shared layout, type, buttons, cards, chips */
+/* Skillora design system, modelled on certischolar.company:          */
+/* Manrope type, ink (#171717) pill buttons, #f4f4f5 surfaces,        */
+/* 22px cards, slate headings and an emerald-700 accent.               */
 /* ------------------------------------------------------------------ */
 @layer components {
   .page-container {
-    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+    @apply mx-auto w-full max-w-[1400px] px-4 sm:px-8;
   }
   .section {
-    @apply py-16 sm:py-20;
+    @apply py-20 sm:py-28;
   }
 
   /* Type */
   .eyebrow {
-    @apply inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-emerald-600;
+    @apply inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-ink-muted;
+  }
+  .eyebrow-star::before {
+    content: "\2726";
+    @apply text-[10px] text-emerald-700;
   }
   .section-title {
-    @apply text-[1.75rem] font-semibold leading-tight tracking-tight text-slate-900 sm:text-4xl;
+    @apply text-[2rem] font-medium leading-[1.08] tracking-[-0.04em] text-slate-900 sm:text-[2.75rem] lg:text-[3.125rem];
   }
   .section-subtitle {
-    @apply text-sm leading-relaxed text-slate-500 sm:text-base;
+    @apply text-[15px] leading-relaxed text-ink-muted;
+  }
+  .tag-mono {
+    @apply font-mono text-[12px] font-medium tracking-tight text-ink-muted;
+  }
+  /* Serif italic accent line inside display headings */
+  .display-accent {
+    @apply font-display font-normal italic tracking-[-0.02em];
+  }
+  /* Eyebrow column on the left, heading on the right (stacks on mobile) */
+  .section-head {
+    @apply grid gap-5 lg:grid-cols-12 lg:gap-10;
+  }
+  .section-head > :first-child {
+    @apply self-start lg:col-span-4 lg:pt-4;
+  }
+  .section-head > :last-child {
+    @apply lg:col-span-8;
   }
 
-  /* Buttons: one height scale (h-9 small, h-11 default, h-12 large) */
+  /* Floating navigation pill */
+  .nav-pill {
+    @apply flex items-center gap-0.5 rounded-full bg-pill p-1;
+  }
+  .nav-pill-link {
+    @apply inline-flex h-8 items-center rounded-full px-3.5 text-[13px] font-medium text-ink-muted transition-colors hover:bg-white/70 hover:text-ink;
+  }
+  .nav-pill-link-active {
+    @apply bg-white text-ink shadow-[0_1px_2px_rgba(23,23,23,0.08)];
+  }
+
+  /* Rounded dark container used by the home hero */
+  .hero-shell {
+    @apply relative isolate overflow-hidden rounded-[28px] bg-navy-950 text-white;
+  }
+
+  /* Buttons: pill shaped, one height scale (h-9 / h-11 / h-12) */
   .btn {
-    @apply inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-5 text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60;
+    @apply inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-[13px] font-semibold tracking-[-0.01em] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/30 focus-visible:ring-offset-2 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
   }
   .btn-sm {
-    @apply h-9 rounded-lg px-3.5 text-[13px];
+    @apply h-9 px-4 text-[12.5px];
   }
   .btn-lg {
-    @apply h-12 px-6;
+    @apply h-12 px-6 text-sm;
   }
   .btn-primary {
-    @apply bg-emerald-600 text-white shadow-sm shadow-emerald-900/10 hover:bg-emerald-700;
+    @apply bg-ink text-white hover:bg-ink-soft;
   }
-  .btn-dark {
-    @apply bg-slate-900 text-white hover:bg-slate-800;
+  .btn-brand {
+    @apply bg-emerald-700 text-white hover:bg-emerald-800;
+  }
+  .btn-secondary {
+    @apply border border-slate-200/80 bg-white text-ink hover:bg-surface;
   }
   .btn-outline {
-    @apply border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900;
+    @apply border border-ink/80 bg-transparent text-ink hover:bg-ink hover:text-white;
   }
   .btn-ghost {
-    @apply text-slate-600 hover:bg-slate-100 hover:text-slate-900;
+    @apply text-ink-muted hover:bg-surface hover:text-ink;
   }
-  /* For dark backgrounds (hero, CTA) */
+  .btn-danger {
+    @apply bg-red-600 text-white hover:bg-red-700;
+  }
+  /* On dark/photographic backgrounds */
   .btn-light {
-    @apply bg-white text-slate-900 shadow-sm hover:bg-slate-100;
+    @apply bg-white text-ink hover:bg-white/90;
+  }
+  .btn-glass {
+    @apply border border-white/20 bg-white/15 text-white backdrop-blur-md hover:bg-white/25 focus-visible:ring-white/40 focus-visible:ring-offset-transparent;
+  }
+  /* Backwards-compatible alias */
+  .btn-dark {
+    @apply bg-ink text-white hover:bg-ink-soft;
   }
   .btn-outline-light {
-    @apply border border-white/20 bg-white/5 text-white hover:border-white/30 hover:bg-white/10 focus-visible:ring-offset-transparent;
+    @apply border border-white/20 bg-white/15 text-white backdrop-blur-md hover:bg-white/25 focus-visible:ring-offset-transparent;
   }
 
   .link-arrow {
-    @apply inline-flex items-center gap-1 text-sm font-semibold text-emerald-700 transition-colors hover:text-emerald-800;
+    @apply inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink underline-offset-4 transition-colors hover:text-emerald-700 hover:underline;
+  }
+
+  /* Forms */
+  .field-label {
+    @apply mb-2 block text-[13px] font-medium text-ink;
+  }
+  .field-input {
+    @apply h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-ink placeholder:text-slate-400 transition-colors focus:border-slate-400 focus:outline-none focus:ring-4 focus:ring-ink/5 disabled:cursor-not-allowed disabled:bg-surface;
   }
 
   /* Cards */
   .surface-card {
-    @apply rounded-2xl border border-slate-200/80 bg-white;
+    @apply rounded-[22px] border border-slate-200/50 bg-surface shadow-[0_1px_2px_rgba(23,23,23,0.05)];
+  }
+  .panel-card {
+    @apply rounded-[26px] border border-slate-200/60 bg-white shadow-[0_1px_3px_rgba(23,23,23,0.05)];
   }
   .card-interactive {
-    @apply transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_12px_32px_-16px_rgba(15,23,42,0.25)];
+    @apply transition-colors duration-300 hover:border-slate-300/70 hover:bg-white;
+  }
+  .inner-panel {
+    @apply rounded-2xl border border-slate-100 bg-white;
+  }
+  .arrow-chip {
+    @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-ink ring-1 ring-inset ring-slate-200/70 transition-colors duration-300 group-hover:bg-ink group-hover:text-white group-hover:ring-ink;
   }
 
   /* Tags */
   .chip {
-    @apply inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium leading-5;
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium leading-5;
   }
   .chip-brand {
-    @apply bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/15;
+    @apply bg-emerald-50 text-emerald-800 ring-1 ring-inset ring-emerald-700/15;
   }
   .chip-muted {
-    @apply bg-slate-100 text-slate-600;
+    @apply bg-surface text-ink-muted ring-1 ring-inset ring-slate-200/60;
   }
 
-  /* Icon tile used by category and step cards */
   .icon-tile {
-    @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/10;
+    @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-emerald-700 ring-1 ring-inset ring-slate-200/70;
+  }
+
+  /* Brand mark and auth pages */
+  .brand-mark {
+    @apply flex h-8 w-8 items-center justify-center rounded-full bg-emerald-700 text-sm font-semibold text-white;
+  }
+  .auth-shell {
+    @apply flex min-h-[80vh] items-center justify-center bg-surface px-4 py-16;
+  }
+  .auth-card {
+    @apply rounded-[26px] border border-slate-200/60 bg-white p-7 shadow-[0_1px_3px_rgba(23,23,23,0.05)] sm:p-10;
   }
 }
 

@@ -1,15 +1,23 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Bodoni_Moda, Manrope } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/layout/providers";
 import { Navbar } from "@/components/layout/navbar";
 import { CategoryNav } from "@/components/layout/category-nav";
 import { Footer } from "@/components/layout/footer";
 
-const inter = Inter({
+const manrope = Manrope({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-sans",
+});
+
+const bodoni = Bodoni_Moda({
+  subsets: ["latin"],
+  style: ["italic"],
+  weight: ["400"],
+  display: "swap",
+  variable: "--font-display",
 });
 
 export const metadata: Metadata = {
@@ -24,8 +32,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`h-full ${inter.variable}`}>
-      <body className="font-sans min-h-screen flex flex-col bg-slate-50 text-slate-900">
+    <html lang="en" className={`h-full ${manrope.variable} ${bodoni.variable}`}>
+      <body className="font-sans min-h-screen flex flex-col bg-surface text-ink">
         <Providers>
           <Navbar />
           <CategoryNav />

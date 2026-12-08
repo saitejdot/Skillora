@@ -109,7 +109,7 @@ export default function AdminCategoriesPage() {
   if (loading) {
     return (
       <div className="py-20 flex flex-col items-center justify-center text-slate-400 gap-3">
-        <Loader2 className="w-8 h-8 animate-spin text-emerald-600" />
+        <Loader2 className="w-8 h-8 animate-spin text-emerald-700" />
         <span className="text-xs">Loading categories &amp; subcategories...</span>
       </div>
     );
@@ -119,7 +119,7 @@ export default function AdminCategoriesPage() {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-semibold text-slate-900 tracking-tight">
             Categories &amp; Subcategories ({categories.length})
           </h1>
           <p className="text-xs text-slate-500 mt-1">
@@ -129,7 +129,7 @@ export default function AdminCategoriesPage() {
 
         <button
           onClick={() => setIsAddingCat(!isAddingCat)}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm self-start"
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-ink hover:bg-ink-soft text-white font-semibold text-xs rounded-full self-start"
         >
           <Plus className="w-4 h-4" />
           <span>{isAddingCat ? "Close" : "Add Category"}</span>
@@ -145,9 +145,9 @@ export default function AdminCategoriesPage() {
       {isAddingCat && (
         <form
           onSubmit={handleCreateCategory}
-          className="p-6 rounded-3xl bg-white border border-slate-200 shadow-md space-y-4 max-w-xl"
+          className="p-6 rounded-3xl bg-white border border-slate-200/70 shadow-[0_1px_3px_rgba(23,23,23,0.05)] space-y-4 max-w-xl"
         >
-          <h3 className="font-bold text-slate-900 text-sm">Create Category</h3>
+          <h3 className="font-semibold text-slate-900 text-sm">Create Category</h3>
           <input
             type="text"
             required
@@ -174,7 +174,7 @@ export default function AdminCategoriesPage() {
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl"
+              className="px-5 py-2 bg-ink text-white text-xs font-semibold rounded-full"
             >
               {saving ? "Saving..." : "Save Category"}
             </button>
@@ -186,14 +186,14 @@ export default function AdminCategoriesPage() {
         {categories.map((cat) => (
           <div
             key={cat.id}
-            className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4"
+            className="p-5 rounded-2xl bg-white border border-slate-200/70 shadow-[0_1px_3px_rgba(23,23,23,0.05)] space-y-4"
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="font-bold text-slate-900 text-base">{cat.name}</h3>
+                  <h3 className="font-semibold text-slate-900 text-base">{cat.name}</h3>
                   <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
+                    className={`text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase ${
                       cat.isActive
                         ? "bg-emerald-100 text-emerald-800"
                         : "bg-slate-200 text-slate-600"
@@ -213,13 +213,13 @@ export default function AdminCategoriesPage() {
                   onClick={() =>
                     setAddingSubForCatId(addingSubForCatId === cat.id ? null : cat.id)
                   }
-                  className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold"
+                  className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold"
                 >
                   + Subcategory
                 </button>
                 <button
                   onClick={() => handleToggleCategory(cat.id, cat.isActive)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${
                     cat.isActive
                       ? "bg-amber-50 text-amber-700 hover:bg-amber-100"
                       : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
@@ -253,7 +253,7 @@ export default function AdminCategoriesPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-1.5 bg-emerald-600 text-white text-xs font-bold rounded-lg"
+                  className="px-4 py-1.5 bg-ink text-white text-xs font-semibold rounded-full"
                 >
                   Save
                 </button>

@@ -1,80 +1,52 @@
-"use client";
-
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Mail, Send } from "lucide-react";
+import { ArrowLeft, KeyRound } from "lucide-react";
 
+/**
+ * Skillora has no email delivery or password-reset token flow yet, so this
+ * page explains that instead of pretending to send a reset link.
+ */
 export default function ForgotPasswordPage() {
-  const [email, setEmail] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (email) {
-      setSubmitted(true);
-    }
-  };
-
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md p-8 bg-white rounded-2xl border border-slate-200 shadow-xl">
+    <div className="auth-shell">
+      <div className="auth-card w-full max-w-md">
         <Link
           href="/login"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 mb-6 transition-colors"
+          className="mb-8 inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-muted transition-colors hover:text-ink"
         >
-          <ArrowLeft className="w-4 h-4" />
-          Back to Login
+          <ArrowLeft className="h-4 w-4" />
+          Back to log in
         </Link>
 
-        <div className="text-center mb-6">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3">
-            <Mail className="w-6 h-6" />
-          </div>
-          <h2 className="text-xl font-bold text-slate-900">Forgot Password</h2>
-          <p className="text-xs text-slate-500 mt-1">
-            Enter your email and we&apos;ll send a link to reset your password.
+        <div className="text-center">
+          <span className="icon-tile mx-auto bg-surface">
+            <KeyRound className="h-5 w-5" />
+          </span>
+          <span className="tag-mono mt-5 block">{"{ password help }"}</span>
+          <h1 className="mt-2 text-[1.75rem] font-medium tracking-[-0.04em] text-slate-900">
+            Forgot your password?
+          </h1>
+          <p className="mt-3 text-sm leading-relaxed text-ink-muted">
+            Resetting a password by email is not available on Skillora yet, so no reset link can be sent.
           </p>
         </div>
 
-        {submitted ? (
-          <div className="text-center py-6 space-y-4">
-            <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
-            <h3 className="text-sm font-bold text-slate-900">Reset Link Sent</h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              If an account exists with <strong>{email}</strong>, you will receive password reset instructions shortly.
-            </p>
-            <Link
-              href="/login"
-              className="inline-block mt-4 text-xs font-bold text-emerald-600 hover:underline"
-            >
-              Return to Login
-            </Link>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Email Address
-              </label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@university.edu"
-                className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
-              />
-            </div>
+        <div className="mt-6 rounded-2xl bg-surface p-4 text-[13px] leading-relaxed text-ink-muted">
+          <p className="font-medium text-ink">What you can do now</p>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            <li>Try signing in again with the email you registered with.</li>
+            <li>Contact the Skillora team that runs your campus marketplace to recover access.</li>
+          </ul>
+        </div>
 
-            <button
-              type="submit"
-              className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl transition-all shadow-md flex items-center justify-center gap-2"
-            >
-              <Send className="w-4 h-4" />
-              <span>Send Reset Instructions</span>
-            </button>
-          </form>
-        )}
+        <div className="mt-6 flex flex-col gap-3">
+          <Link href="/login" className="btn btn-lg btn-primary w-full">
+            Back to log in
+          </Link>
+          <Link href="/register" className="btn btn-lg btn-secondary w-full">
+            Create a new account
+          </Link>
+        </div>
       </div>
     </div>
   );

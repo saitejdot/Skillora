@@ -199,7 +199,7 @@ function CreateRequestRoomContent() {
   return (
     <div className="space-y-8 max-w-4xl">
       <div className="pb-4 border-b border-slate-200">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-semibold text-slate-900 tracking-tight">
           Create a Request Room
         </h1>
         <p className="text-xs text-slate-500 mt-1">
@@ -209,7 +209,7 @@ function CreateRequestRoomContent() {
 
       <form
         onSubmit={handleSubmit}
-        className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-md space-y-6"
+        className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200/70 shadow-[0_1px_3px_rgba(23,23,23,0.05)] space-y-6"
       >
         {error && (
           <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium flex items-center gap-2">
@@ -219,7 +219,7 @@ function CreateRequestRoomContent() {
         )}
 
         <div>
-          <label className="block text-xs font-bold text-slate-900 uppercase tracking-wider mb-1">
+          <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider mb-1">
             Request Title *
           </label>
           <input
@@ -230,20 +230,20 @@ function CreateRequestRoomContent() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. Product Launch Video Edit & 3 Reels for SaaS Startup"
-            className="w-full px-4 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+            className="w-full px-4 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-slate-900 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider mb-1">
               Category *
             </label>
             <select
               required
               value={categoryId}
               onChange={(e) => handleCategoryChange(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
             >
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -254,14 +254,14 @@ function CreateRequestRoomContent() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-900 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider mb-1">
               Subcategory *
             </label>
             <select
               required
               value={subcategoryId}
               onChange={(e) => setSubcategoryId(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
             >
               {subcategories.map((sub: any) => (
                 <option key={sub.id} value={sub.id}>
@@ -273,7 +273,7 @@ function CreateRequestRoomContent() {
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-900 uppercase tracking-wider mb-1">
+          <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider mb-1">
             Work Description *
           </label>
           <textarea
@@ -283,12 +283,12 @@ function CreateRequestRoomContent() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Give a clear overview of the work, audience, and goal..."
-            className="w-full px-4 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+            className="w-full px-4 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-900 uppercase tracking-wider mb-1">
+          <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider mb-1">
             Detailed Requirements &amp; Specifications *
           </label>
           <textarea
@@ -298,13 +298,13 @@ function CreateRequestRoomContent() {
             value={detailedRequirements}
             onChange={(e) => setDetailedRequirements(e.target.value)}
             placeholder="List deliverables, file formats, resolution, stack, or evaluation criteria..."
-            className="w-full px-4 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+            className="w-full px-4 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <label className="block text-xs font-bold text-slate-900 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider mb-1">
               Max Budget (₹ INR) *
             </label>
             <input
@@ -313,11 +313,11 @@ function CreateRequestRoomContent() {
               min={100}
               value={maxBudget}
               onChange={(e) => setMaxBudget(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-slate-900 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider mb-1">
               Proposal Deadline *
             </label>
             <input
@@ -325,11 +325,11 @@ function CreateRequestRoomContent() {
               required
               value={proposalDeadline}
               onChange={(e) => setProposalDeadline(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-slate-900 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider mb-1">
               Work Deadline *
             </label>
             <input
@@ -337,14 +337,14 @@ function CreateRequestRoomContent() {
               required
               value={workDeadline}
               onChange={(e) => setWorkDeadline(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-ink/5 focus:border-slate-400 text-slate-900"
             />
           </div>
         </div>
 
         {/* Required Skills */}
         <div>
-          <label className="block text-xs font-bold text-slate-900 uppercase tracking-wider mb-1">
+          <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider mb-1">
             Required Skills
           </label>
           <div className="flex gap-2 mb-2">
@@ -364,7 +364,7 @@ function CreateRequestRoomContent() {
             <button
               type="button"
               onClick={handleAddSkill}
-              className="px-4 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl"
+              className="px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-xl"
             >
               Add Skill
             </button>
@@ -389,7 +389,7 @@ function CreateRequestRoomContent() {
 
         {/* Reference Links */}
         <div>
-          <label className="block text-xs font-bold text-slate-900 uppercase tracking-wider mb-1">
+          <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider mb-1">
             Reference Links (Optional)
           </label>
           <div className="flex gap-2 mb-2">
@@ -403,7 +403,7 @@ function CreateRequestRoomContent() {
             <button
               type="button"
               onClick={handleAddRefLink}
-              className="px-4 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl"
+              className="px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-xl"
             >
               Add Link
             </button>
@@ -428,14 +428,14 @@ function CreateRequestRoomContent() {
 
         {/* Private Reference Media */}
         <div className="space-y-2">
-          <label className="block text-xs font-bold text-slate-900 uppercase tracking-wider">
+          <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">
             Private Reference Files / Footage / Images / Docs
           </label>
           <p className="text-xs text-slate-500">
             Stored privately — accessible only to you and authorized students in this Request Room.
           </p>
-          <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer">
-            <Upload className="w-4 h-4 text-emerald-600" />
+          <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer">
+            <Upload className="w-4 h-4 text-emerald-700" />
             <span>{uploading ? "Uploading privately..." : "Upload Sample File / Video / Image"}</span>
             <input
               type="file"
@@ -465,7 +465,7 @@ function CreateRequestRoomContent() {
 
         {/* Participation Mode */}
         <div className="pt-4 border-t border-slate-200 space-y-4">
-          <label className="block text-xs font-bold text-slate-900 uppercase tracking-wider">
+          <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">
             Participation Mode *
           </label>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -474,17 +474,17 @@ function CreateRequestRoomContent() {
               onClick={() => setParticipationMode("ALL_PROVIDERS")}
               className={`p-4 rounded-2xl border text-left transition-all space-y-1.5 ${
                 participationMode === "ALL_PROVIDERS"
-                  ? "border-emerald-600 bg-emerald-50/70 ring-2 ring-emerald-500/20"
+                  ? "border-emerald-700 bg-emerald-50/70 ring-2 ring-emerald-500/20"
                   : "border-slate-200 bg-white hover:border-slate-300"
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
-                  <Globe className="w-4 h-4 text-emerald-600" />
+                <span className="font-semibold text-sm text-slate-900 flex items-center gap-1.5">
+                  <Globe className="w-4 h-4 text-emerald-700" />
                   Option A: All Service Providers
                 </span>
                 {participationMode === "ALL_PROVIDERS" && (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-700" />
                 )}
               </div>
               <p className="text-xs text-slate-600">
@@ -497,17 +497,17 @@ function CreateRequestRoomContent() {
               onClick={() => setParticipationMode("DYNAMIC_SELECTION")}
               className={`p-4 rounded-2xl border text-left transition-all space-y-1.5 ${
                 participationMode === "DYNAMIC_SELECTION"
-                  ? "border-emerald-600 bg-emerald-50/70 ring-2 ring-emerald-500/20"
+                  ? "border-emerald-700 bg-emerald-50/70 ring-2 ring-emerald-500/20"
                   : "border-slate-200 bg-white hover:border-slate-300"
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+                <span className="font-semibold text-sm text-slate-900 flex items-center gap-1.5">
                   <Users className="w-4 h-4 text-indigo-600" />
                   Option B: Dynamic Selection
                 </span>
                 {participationMode === "DYNAMIC_SELECTION" && (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-700" />
                 )}
               </div>
               <p className="text-xs text-slate-600">
@@ -520,14 +520,14 @@ function CreateRequestRoomContent() {
           {participationMode === "DYNAMIC_SELECTION" && (
             <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800">
                   Select Eligible Students ({selectedStudentIds.length} selected)
                 </h3>
               </div>
 
               {loadingStudents ? (
                 <div className="py-8 flex justify-center">
-                  <Loader2 className="w-6 h-6 animate-spin text-emerald-600" />
+                  <Loader2 className="w-6 h-6 animate-spin text-emerald-700" />
                 </div>
               ) : matchingStudents.length === 0 ? (
                 <p className="text-xs text-slate-500">
@@ -561,7 +561,7 @@ function CreateRequestRoomContent() {
           <button
             type="submit"
             disabled={submitting || uploading}
-            className="px-7 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center gap-2 disabled:opacity-50"
+            className="px-7 py-3 bg-ink hover:bg-ink-soft text-white font-semibold text-xs rounded-full transition-all flex items-center gap-2 disabled:opacity-50"
           >
             {submitting ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -581,7 +581,7 @@ export default function CreateRequestRoomPage() {
     <Suspense
       fallback={
         <div className="py-20 flex justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-emerald-600" />
+          <Loader2 className="w-8 h-8 animate-spin text-emerald-700" />
         </div>
       }
     >

@@ -56,7 +56,7 @@ export default function AdminSkillsPage() {
   if (loading) {
     return (
       <div className="py-20 flex flex-col items-center justify-center text-slate-400 gap-3">
-        <Loader2 className="w-8 h-8 animate-spin text-emerald-600" />
+        <Loader2 className="w-8 h-8 animate-spin text-emerald-700" />
         <span className="text-xs">Loading skills...</span>
       </div>
     );
@@ -65,7 +65,7 @@ export default function AdminSkillsPage() {
   return (
     <div className="space-y-8">
       <div className="pb-4 border-b border-slate-200">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-semibold text-slate-900 tracking-tight">
           Skills Taxonomy ({skills.length})
         </h1>
         <p className="text-xs text-slate-500 mt-1">
@@ -79,19 +79,19 @@ export default function AdminSkillsPage() {
           value={newSkill}
           onChange={(e) => setNewSkill(e.target.value)}
           placeholder="Add new skill (e.g. LangChain, Blender)..."
-          className="flex-1 px-4 py-2 text-xs bg-white border border-slate-200 rounded-xl text-slate-900"
+          className="flex-1 px-4 py-2 text-xs bg-white border border-slate-200/70 rounded-xl text-slate-900"
         />
         <button
           type="submit"
           disabled={saving}
-          className="px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl flex items-center gap-1"
+          className="px-4 py-2 bg-ink text-white text-xs font-semibold rounded-full flex items-center gap-1"
         >
           <Plus className="w-4 h-4" />
           <span>Add</span>
         </button>
       </form>
 
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-wrap gap-3">
+      <div className="bg-white rounded-2xl border border-slate-200/70 p-6 flex flex-wrap gap-3">
         {skills.map((sk) => (
           <button
             key={sk.id}

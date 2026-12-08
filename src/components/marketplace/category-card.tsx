@@ -22,6 +22,8 @@ interface CategoryCardProps {
   count?: number;
   icon?: string | null;
   unitLabel?: string;
+  /** Position in a list; shown as a { 01 } tag. */
+  index?: number;
 }
 
 const iconByName: Record<string, LucideIcon> = {
@@ -57,35 +59,41 @@ export function CategoryCard({
   count = 0,
   icon,
   unitLabel = "subcategories",
+  index,
 }: CategoryCardProps) {
   const Icon = (icon && iconByName[icon]) || iconBySlug[slug] || Sparkles;
+  const tag =
+    typeof index === "number" ? String(index + 1).padStart(2, "0") : `${count} ${unitLabel}`;
 
   return (
     <Link
       href={`/categories/${slug}`}
-      className="group surface-card card-interactive flex h-full flex-col p-4 sm:p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+      className="group surface-card card-interactive flex h-full flex-col p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/30"
     >
-      <div className="flex items-start justify-between">
-        <div className="icon-tile transition-colors duration-200 group-hover:bg-emerald-600 group-hover:text-white group-hover:ring-emerald-600">
-          <Icon className="h-5 w-5" />
-        </div>
-        <ArrowUpRight
-          className="h-4 w-4 text-slate-300 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-emerald-600"
-          aria-hidden
-        />
+      <div className="flex items-center justify-between px-3 pt-3">
+        <span className="tag-mono">{`{ ${tag} }`}</span>
+        <span className="arrow-chip" aria-hidden>
+          <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-px group-hover:translate-x-px" />
+        </span>
       </div>
 
-      <h3 className="mt-4 text-[15px] font-semibold leading-snug text-slate-900">
-        {name}
-      </h3>
+      <div className="mt-6 flex flex-1 flex-col rounded-2xl bg-white p-4 ring-1 ring-inset ring-slate-200/50 sm:p-5">
+        <div className="icon-tile bg-surface transition-colors duration-300 group-hover:bg-emerald-700 group-hover:text-white group-hover:ring-emerald-700">
+          <Icon className="h-5 w-5" />
+        </div>
 
-      <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-slate-500">
-        {description || `Discover top Indian student providers in ${name}.`}
-      </p>
+        <h3 className="mt-4 text-[15.5px] font-medium leading-snug tracking-[-0.02em] text-slate-900">
+          {name}
+        </h3>
 
-      <span className="mt-auto pt-4 text-xs font-medium text-slate-400 transition-colors group-hover:text-emerald-700">
-        {count} {unitLabel}
-      </span>
+        <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-ink-muted">
+          {description || `Discover top Indian student providers in ${name}.`}
+        </p>
+
+        <span className="mt-auto pt-4 text-xs font-medium text-ink-muted transition-colors group-hover:text-emerald-700">
+          {count} {unitLabel}
+        </span>
+      </div>
     </Link>
   );
 }

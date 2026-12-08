@@ -56,18 +56,26 @@ export function CategoryNav() {
     };
   }, []);
 
+  // Dashboards have their own sidebar navigation.
+  if (pathname?.startsWith("/dashboard") || pathname?.startsWith("/admin")) {
+    return null;
+  }
+
+  const pillClass = (active: boolean) =>
+    `flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[12.5px] font-medium transition-colors ${
+      active
+        ? "bg-ink text-white"
+        : "bg-white text-ink-muted ring-1 ring-inset ring-slate-200/70 hover:text-ink hover:ring-slate-300"
+    }`;
+
   return (
-    <div className="border-b border-slate-200/80 bg-white hidden md:block">
+    <div className="border-b border-slate-200/60 bg-surface">
       <div className="page-container">
-        <nav className="flex gap-6 overflow-x-auto scrollbar-none items-center text-[13px] font-medium text-slate-500">
-          <Link
-            href="/explore"
-            className={`whitespace-nowrap transition-colors hover:text-slate-900 py-3 border-b-2 -mb-px ${
-              pathname === "/explore"
-                ? "border-emerald-600 text-emerald-700"
-                : "border-transparent"
-            }`}
-          >
+        <nav
+          aria-label="Categories"
+          className="flex items-center gap-2 overflow-x-auto py-2.5 scrollbar-none"
+        >
+          <Link href="/explore" className={pillClass(pathname === "/explore")}>
             All Students
           </Link>
           {categories.map((cat) => {
@@ -77,13 +85,9 @@ export function CategoryNav() {
               <Link
                 key={cat.id}
                 href={`/categories/${cat.slug}`}
-                className={`flex items-center gap-1.5 whitespace-nowrap transition-colors hover:text-slate-900 py-3 border-b-2 -mb-px ${
-                  isActive
-                    ? "border-emerald-600 text-emerald-700"
-                    : "border-transparent"
-                }`}
+                className={pillClass(isActive)}
               >
-                <Icon className={`w-3.5 h-3.5 ${isActive ? "text-emerald-600" : "text-slate-400"}`} />
+                <Icon className={`h-3.5 w-3.5 ${isActive ? "text-emerald-300" : "text-emerald-700"}`} />
                 <span>{cat.name}</span>
               </Link>
             );

@@ -28,7 +28,7 @@ export function Avatar({
     sm: "h-8 w-8 text-xs",
     md: "h-10 w-10 text-sm",
     lg: "h-14 w-14 text-base",
-    xl: "h-20 w-20 text-xl font-bold",
+    xl: "h-20 w-20 text-xl",
   };
 
   return (
@@ -36,7 +36,7 @@ export function Avatar({
       role="img"
       aria-label={fallback}
       className={cn(
-        "relative flex shrink-0 overflow-hidden rounded-full bg-gradient-to-br from-emerald-50 to-emerald-100 ring-1 ring-inset ring-emerald-600/15 items-center justify-center font-semibold tracking-tight text-emerald-800 select-none",
+        "relative flex shrink-0 overflow-hidden rounded-full items-center justify-center bg-emerald-50 font-semibold tracking-[-0.02em] text-emerald-800 ring-1 ring-inset ring-emerald-700/15 select-none",
         sizeClasses[size],
         className
       )}

@@ -1,63 +1,115 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, GraduationCap, Check } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
+import { AppRole, canCreateRequestRoom, dashboardHomeFor } from "@/lib/roles";
+import { useViewerRole } from "@/components/auth/use-viewer-role";
 
-export function CtaBanner() {
-  const points = [
-    "List multiple service categories",
-    "Send tailored ₹ INR proposals in private Request Rooms",
-    "Connect directly with clients",
-  ];
+const POINTS = [
+  "List multiple service categories",
+  "Send tailored ₹ INR proposals",
+  "Connect directly with clients",
+];
+
+const RINGS = [340, 540, 740, 940, 1140];
+
+function CtaActions({ role }: { role: AppRole | null }) {
+  if (!role) {
+    return (
+      <>
+        <Link href="/register?role=STUDENT" className="btn btn-lg btn-primary">
+          Register as Student Provider
+          <ArrowRight className="h-4 w-4" />
+        </Link>
+        <Link href="/dashboard/client/requests/new" className="btn btn-lg btn-secondary">
+          Post a Request Room
+        </Link>
+      </>
+    );
+  }
+
+  if (canCreateRequestRoom(role)) {
+    return (
+      <>
+        <Link href="/dashboard/client/requests/new" className="btn btn-lg btn-primary">
+          Post a Request Room
+          <ArrowRight className="h-4 w-4" />
+        </Link>
+        <Link href="/explore" className="btn btn-lg btn-secondary">
+          Browse Students
+        </Link>
+      </>
+    );
+  }
+
+  if (role === "STUDENT") {
+    return (
+      <>
+        <Link href={dashboardHomeFor(role)} className="btn btn-lg btn-primary">
+          Go to your dashboard
+          <ArrowRight className="h-4 w-4" />
+        </Link>
+        <Link href="/dashboard/student/services" className="btn btn-lg btn-secondary">
+          Manage your services
+        </Link>
+      </>
+    );
+  }
 
   return (
-    <section className="section bg-white pt-0 sm:pt-0">
+    <Link href={dashboardHomeFor(role)} className="btn btn-lg btn-primary">
+      Go to your dashboard
+      <ArrowRight className="h-4 w-4" />
+    </Link>
+  );
+}
+
+export function CtaBanner({ serverRole }: { serverRole?: AppRole | null }) {
+  const { role, known } = useViewerRole(serverRole);
+
+  return (
+    <section className="bg-white pb-16 sm:pb-24">
       <div className="page-container">
-        <div className="relative overflow-hidden rounded-3xl bg-emerald-700 px-6 py-12 text-white sm:px-12 sm:py-14 lg:px-16">
-          <div className="absolute inset-0 bg-grid-light opacity-70 pointer-events-none" aria-hidden />
-          <div
-            className="absolute -right-24 -top-32 h-80 w-80 rounded-full bg-emerald-400/30 blur-[100px] pointer-events-none"
-            aria-hidden
-          />
+        <div className="relative isolate overflow-hidden rounded-[28px] bg-surface px-4 py-16 sm:px-8 sm:py-24">
+          {/* Concentric rings */}
+          <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+            {RINGS.map((size) => (
+              <span
+                key={size}
+                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-slate-300/45"
+                style={{ width: size, height: size }}
+              />
+            ))}
+          </div>
 
-          <div className="relative grid items-center gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-emerald-50 ring-1 ring-inset ring-white/20">
-                <GraduationCap className="w-3.5 h-3.5" />
-                <span>For College Students Across India</span>
-              </div>
+          <div className="mx-auto max-w-2xl rounded-[26px] border border-slate-200/60 bg-white px-6 py-10 text-center shadow-[0_24px_60px_-30px_rgba(23,23,23,0.25)] sm:px-12 sm:py-14">
+            <span className="eyebrow eyebrow-star justify-center">For college students across India</span>
 
-              <h2 className="mt-5 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-                Turn your college skills into real freelance opportunities.
-              </h2>
+            <h2 className="mt-5 text-[1.9rem] font-medium leading-[1.08] tracking-[-0.04em] text-slate-900 sm:text-[2.6rem]">
+              Turn your college skills into
+              <br className="hidden sm:block" />{" "}
+              <span className="display-accent">real freelance work.</span>
+            </h2>
 
-              <p className="mt-4 max-w-xl text-sm leading-relaxed text-emerald-50/80 sm:text-base">
-                Showcase your skills, list multiple service categories, send tailored ₹ INR proposals in private Request Rooms, and connect directly with clients.
-              </p>
+            <p className="mx-auto mt-4 max-w-md text-[14.5px] leading-relaxed text-ink-muted">
+              Showcase your skills, send tailored proposals in private Request Rooms, and connect directly with clients.
+            </p>
 
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link href="/register?role=STUDENT" className="btn btn-lg btn-light text-emerald-900">
-                  Register as Student Provider
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-                <Link href="/dashboard/client/requests/new" className="btn btn-lg btn-outline-light">
-                  Post a Request Room
-                </Link>
-              </div>
-            </div>
-
-            <ul className="hidden space-y-3 lg:col-span-5 lg:block">
-              {points.map((point) => (
-                <li
-                  key={point}
-                  className="flex items-center gap-3 rounded-2xl bg-white/[0.07] px-5 py-4 text-sm text-emerald-50 ring-1 ring-inset ring-white/10"
-                >
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-emerald-700">
-                    <Check className="h-3.5 w-3.5" strokeWidth={3} />
+            <ul className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[13px] text-ink">
+              {POINTS.map((point) => (
+                <li key={point} className="flex items-center gap-1.5">
+                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-emerald-700 text-white">
+                    <Check className="h-2.5 w-2.5" strokeWidth={3} />
                   </span>
                   {point}
                 </li>
               ))}
             </ul>
+
+            <div className="mt-9 flex min-h-12 flex-col justify-center gap-3 sm:flex-row">
+              {known && <CtaActions role={role} />}
+            </div>
           </div>
         </div>
       </div>

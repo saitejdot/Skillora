@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ShieldCheck, GraduationCap, Briefcase, Check, FolderGit2 } from "lucide-react";
+import { ShieldCheck, GraduationCap, Check, FolderGit2, ArrowUpRight } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { formatPrice } from "@/lib/utils";
 
@@ -57,95 +57,94 @@ export function StudentCard({
     .filter((p): p is number => typeof p === "number" && p > 0)
     .sort((a, b) => a - b)[0];
 
+  const primaryCategory = services[0]?.subcategory.category?.name;
+
   return (
     <div
-      className={`group relative flex h-full flex-col rounded-2xl border bg-white transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_-16px_rgba(15,23,42,0.25)] ${
+      className={`group relative flex h-full flex-col rounded-[22px] border bg-white p-2 transition-all duration-300 hover:shadow-[0_16px_36px_-20px_rgba(23,23,23,0.28)] ${
         selected
-          ? "border-emerald-500 ring-2 ring-emerald-500/20"
-          : "border-slate-200/80 hover:border-slate-300"
+          ? "border-emerald-700 ring-2 ring-emerald-700/15"
+          : "border-slate-200/60 hover:border-slate-300/80"
       }`}
     >
-      <div className="flex flex-1 flex-col p-5">
-        {/* Header with Avatar + Verification + Select Checkbox */}
+      {/* Identity panel */}
+      <div className="rounded-2xl bg-surface p-4">
         <div className="flex items-start justify-between gap-3">
           <Link
             href={`/students/${studentProfile.id}`}
-            className="flex items-center gap-3 min-w-0 flex-1 group/author rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            className="group/author flex min-w-0 flex-1 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/30"
           >
-            <Avatar
-              fallback={user.fullName}
-              size="lg"
-              className="h-12 w-12 shrink-0 rounded-xl text-sm"
-            />
+            <Avatar fallback={user.fullName} size="lg" className="h-12 w-12 text-sm" />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <h3 className="text-[15px] font-semibold text-slate-900 truncate group-hover/author:text-emerald-700 transition-colors">
+                <h3 className="truncate text-[15.5px] font-medium tracking-[-0.02em] text-slate-900 transition-colors group-hover/author:text-emerald-800">
                   {user.fullName}
                 </h3>
                 {user.isVerified && (
                   <span title="Verified College Student" className="inline-flex">
-                    <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-700" />
                   </span>
                 )}
               </div>
               {university && (
-                <p className="mt-0.5 text-xs text-slate-500 flex items-center gap-1 truncate">
-                  <GraduationCap className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-ink-muted">
+                  <GraduationCap className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                   <span className="truncate">{university}</span>
                 </p>
               )}
-              {degree && (
-                <p className="mt-0.5 text-[11px] text-slate-400 truncate">{degree}</p>
-              )}
+              {degree && <p className="mt-0.5 truncate text-[11px] text-slate-400">{degree}</p>}
             </div>
           </Link>
 
-          {selectable && onToggleSelect && (
+          {selectable && onToggleSelect ? (
             <button
               type="button"
               onClick={() => onToggleSelect(studentProfile.id)}
+              aria-pressed={selected}
               className={`btn btn-sm h-8 px-3 text-xs ${
-                selected
-                  ? "btn-primary"
-                  : "btn-outline hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
+                selected ? "btn-primary" : "btn-secondary"
               }`}
             >
-              {selected && <Check className="w-3.5 h-3.5" />}
+              {selected && <Check className="h-3.5 w-3.5" />}
               <span>{selected ? "Selected" : "Select"}</span>
             </button>
+          ) : (
+            <span className="arrow-chip" aria-hidden>
+              <ArrowUpRight className="h-4 w-4" />
+            </span>
           )}
         </div>
+      </div>
+
+      <div className="flex flex-1 flex-col px-3 pb-3 pt-4">
+        {primaryCategory && (
+          <span className="tag-mono">{`{ ${primaryCategory.toLowerCase()} }`}</span>
+        )}
 
         {/* Bio */}
-        <p className="mt-4 text-[13px] text-slate-600 line-clamp-2 leading-relaxed min-h-[2.5rem]">
+        <p className="mt-2 min-h-[2.5rem] text-[13px] leading-relaxed text-ink-muted line-clamp-2">
           {bio || "College freelancer ready to collaborate via Request Rooms."}
         </p>
 
-        {/* Offered Services / Subcategories */}
+        {/* Offered services */}
         {services.length > 0 && (
-          <div className="mt-4">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-slate-400 flex items-center gap-1">
-              <Briefcase className="w-3 h-3" />
-              Services Offered
-            </span>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {services.slice(0, 3).map((svc) => (
-                <span key={svc.id} className="chip chip-brand">
-                  {svc.subcategory.name}
-                </span>
-              ))}
-              {services.length > 3 && (
-                <span className="text-[11px] text-slate-400 self-center">
-                  +{services.length - 3} more
-                </span>
-              )}
-            </div>
+          <div className="mt-4 flex flex-wrap gap-1.5">
+            {services.slice(0, 3).map((svc) => (
+              <span key={svc.id} className="chip chip-brand">
+                {svc.subcategory.name}
+              </span>
+            ))}
+            {services.length > 3 && (
+              <span className="self-center text-[11px] text-slate-400">
+                +{services.length - 3} more
+              </span>
+            )}
           </div>
         )}
 
         {/* Skills */}
         {skills.length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-1.5">
+          <div className="mt-2 flex flex-wrap gap-1.5">
             {skills.slice(0, 4).map((s) => (
               <span key={s.skill.id} className="chip chip-muted">
                 {s.skill.name}
@@ -154,31 +153,28 @@ export function StudentCard({
           </div>
         )}
 
-        {/* Footer row */}
+        {/* Price and action */}
         <div className="mt-auto pt-5">
-          <div className="pt-4 border-t border-slate-100 flex items-end justify-between gap-3">
+          <div className="flex items-end justify-between gap-3 border-t border-slate-100 pt-4">
             <div>
               {lowestStartingPrice ? (
-                <div>
-                  <span className="text-[11px] text-slate-400 block">
+                <>
+                  <span className="block text-[11px] uppercase tracking-[0.12em] text-ink-muted">
                     Starting at
                   </span>
-                  <span className="text-lg font-semibold tracking-tight text-slate-900">
+                  <span className="text-lg font-medium tracking-[-0.03em] text-slate-900">
                     {formatPrice(lowestStartingPrice)}
                   </span>
-                </div>
+                </>
               ) : (
-                <span className="text-xs text-slate-500 flex items-center gap-1">
-                  <FolderGit2 className="w-3.5 h-3.5 text-slate-400" />
+                <span className="flex items-center gap-1 text-xs text-ink-muted">
+                  <FolderGit2 className="h-3.5 w-3.5 text-slate-400" />
                   {studentProfile._count?.portfolios ?? 0} Portfolio items
                 </span>
               )}
             </div>
 
-            <Link
-              href={`/students/${studentProfile.id}`}
-              className="btn btn-sm btn-dark group-hover:bg-emerald-600"
-            >
+            <Link href={`/students/${studentProfile.id}`} className="btn btn-sm btn-primary">
               View Profile
             </Link>
           </div>

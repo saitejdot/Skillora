@@ -6,13 +6,20 @@ import { CategoryCard } from "@/components/marketplace/category-card";
 import { StudentCard } from "@/components/marketplace/student-card";
 import { HowItWorks } from "@/components/marketplace/how-it-works";
 import { CtaBanner } from "@/components/marketplace/cta-banner";
-import { ArrowRight, GraduationCap, PlusCircle } from "lucide-react";
+import { RequestRoomCta } from "@/components/auth/request-room-cta";
+import { getViewerRole } from "@/lib/server-session";
+import { ArrowRight, PlusCircle } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
+const PUBLIC_STUDENT = {
+  isPublic: true,
+  user: { isActive: true, role: "STUDENT" as const },
+};
+
 async function getHomeData() {
   try {
-    const [categories, students] = await Promise.all([
+    const [categories, students, studentCount, serviceCount] = await Promise.all([
       prisma.category.findMany({
         where: { isActive: true },
         orderBy: { sortOrder: "asc" },
@@ -25,10 +32,7 @@ async function getHomeData() {
         },
       }),
       prisma.studentProfile.findMany({
-        where: {
-          isPublic: true,
-          user: { isActive: true, role: "STUDENT" },
-        },
+        where: PUBLIC_STUDENT,
         take: 8,
         orderBy: [{ user: { isVerified: "desc" } }, { updatedAt: "desc" }],
         select: {
@@ -72,6 +76,10 @@ async function getHomeData() {
           },
         },
       }),
+      prisma.studentProfile.count({ where: PUBLIC_STUDENT }),
+      prisma.studentService.count({
+        where: { isActive: true, studentProfile: PUBLIC_STUDENT },
+      }),
     ]);
 
     return {
@@ -83,93 +91,119 @@ async function getHomeData() {
           startingPrice: svc.startingPrice ? Number(svc.startingPrice) : null,
         })),
       })),
+      stats: {
+        students: studentCount,
+        categories: categories.length,
+        services: serviceCount,
+      },
     };
   } catch (err) {
     console.error("Homepage data fetch error:", err);
-    return { categories: [], students: [] };
+    return { categories: [], students: [], stats: undefined };
   }
 }
 
 export default async function HomePage() {
-  const { categories, students } = await getHomeData();
+  const [{ categories, students, stats }, viewerRole] = await Promise.all([
+    getHomeData(),
+    getViewerRole(),
+  ]);
 
   return (
-    <div className="flex flex-col min-h-screen bg-white">
-      {/* 1. Hero Section */}
-      <HeroSearch />
+    <div className="flex min-h-screen flex-col bg-white">
+      {/* 1. Hero */}
+      <HeroSearch serverRole={viewerRole} stats={stats} />
 
-      {/* 2. 10 Service Categories */}
-      <section className="section bg-slate-50 border-b border-slate-200/70">
+      {/* 2. Service categories */}
+      <section id="categories" className="section scroll-mt-20 bg-white">
         <div className="page-container">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-10">
-            <div className="max-w-xl">
-              <span className="eyebrow">Explore Domains</span>
-              <h2 className="section-title mt-3">Service Categories</h2>
-              <p className="section-subtitle mt-3">
-                Find student providers by the kind of work you need.
-              </p>
-            </div>
-            <Link href="/explore" className="link-arrow shrink-0">
-              Browse All Talent <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-            {categories.map((cat) => (
-              <CategoryCard
-                key={cat.id}
-                name={cat.name}
-                slug={cat.slug}
-                description={cat.description}
-                icon={cat.icon}
-                count={cat._count?.subcategories ?? 0}
-                unitLabel="subcategories"
-              />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 3. Featured Student Providers */}
-      <section className="section bg-white">
-        <div className="page-container">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
-            <div className="max-w-2xl">
-              <span className="eyebrow">
-                <GraduationCap className="w-3.5 h-3.5" />
-                <span>Verified University Creators</span>
-              </span>
-              <h2 className="section-title mt-3">Featured Student Service Providers</h2>
-              <p className="section-subtitle mt-3">
-                See who they are, what they offer and where their prices start.
-              </p>
-            </div>
-            <div className="flex items-center gap-5 shrink-0">
-              <Link href="/dashboard/client/requests/new" className="btn btn-primary">
-                <PlusCircle className="w-4 h-4" />
-                <span>Create a Request Room</span>
-              </Link>
-              <Link href="/explore" className="link-arrow">
-                See all <ArrowRight className="w-4 h-4" />
+          <div className="section-head">
+            <span className="eyebrow eyebrow-star">Explore domains</span>
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+              <div className="max-w-2xl">
+                <h2 className="section-title">
+                  Service categories, <span className="display-accent">by the work you need.</span>
+                </h2>
+                <p className="section-subtitle mt-4">
+                  Find student providers by the kind of work you need.
+                </p>
+              </div>
+              <Link href="/explore" className="link-arrow shrink-0">
+                Browse all talent <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
-            {students.map((student) => (
-              <StudentCard key={student.id} studentProfile={student} />
-            ))}
-          </div>
+          {categories.length > 0 ? (
+            <div className="mt-12 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+              {categories.map((cat, i) => (
+                <CategoryCard
+                  key={cat.id}
+                  index={i}
+                  name={cat.name}
+                  slug={cat.slug}
+                  description={cat.description}
+                  icon={cat.icon}
+                  count={cat._count?.subcategories ?? 0}
+                  unitLabel="subcategories"
+                />
+              ))}
+            </div>
+          ) : (
+            <p className="mt-12 rounded-[22px] bg-surface p-8 text-center text-sm text-ink-muted">
+              Categories could not be loaded right now. Please refresh the page.
+            </p>
+          )}
         </div>
       </section>
 
-      {/* 4. How Request Rooms Work */}
-      <div className="border-t border-slate-200/70">
-        <HowItWorks />
-      </div>
+      {/* 3. Featured student providers */}
+      <section className="section bg-surface">
+        <div className="page-container">
+          <div className="section-head">
+            <span className="eyebrow eyebrow-star">Verified university creators</span>
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+              <div className="max-w-2xl">
+                <h2 className="section-title">
+                  Featured student <span className="display-accent">service providers.</span>
+                </h2>
+                <p className="section-subtitle mt-4">
+                  See who they are, what they offer and where their prices start.
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-5">
+                <RequestRoomCta serverRole={viewerRole}>
+                  <Link href="/dashboard/client/requests/new" className="btn btn-primary">
+                    <PlusCircle className="h-4 w-4" />
+                    <span>Create a Request Room</span>
+                  </Link>
+                </RequestRoomCta>
+                <Link href="/explore" className="link-arrow">
+                  See all <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
+          </div>
 
-      {/* 5. Student Provider CTA */}
-      <CtaBanner />
+          {students.length > 0 ? (
+            <div className="mt-12 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+              {students.map((student) => (
+                <StudentCard key={student.id} studentProfile={student} />
+              ))}
+            </div>
+          ) : (
+            <p className="mt-12 rounded-[22px] bg-white p-8 text-center text-sm text-ink-muted">
+              No public student profiles yet. Check back soon.
+            </p>
+          )}
+        </div>
+      </section>
+
+      {/* 4. How Request Rooms work */}
+      <HowItWorks serverRole={viewerRole} />
+
+      {/* 5. Student provider CTA */}
+      <CtaBanner serverRole={viewerRole} />
     </div>
   );
 }

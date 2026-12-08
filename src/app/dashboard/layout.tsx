@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -20,6 +20,7 @@ import {
   Users,
 } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
+import { AppRole, canAccessPath, dashboardHomeFor } from "@/lib/roles";
 
 export default function DashboardLayout({
   children,
@@ -31,10 +32,22 @@ export default function DashboardLayout({
   const router = useRouter();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
-  if (status === "loading") {
+  // Keep each role inside its own dashboard area (e.g. students cannot open
+  // /dashboard/client/* such as the Create Request Room form). The API routes
+  // enforce the same rules with requireClient / requireStudent.
+  const viewerRole = (session?.user?.role as AppRole | undefined) ?? null;
+  const wrongArea = status === "authenticated" && !canAccessPath(viewerRole, pathname);
+
+  useEffect(() => {
+    if (wrongArea) {
+      router.replace(dashboardHomeFor(viewerRole));
+    }
+  }, [wrongArea, viewerRole, router]);
+
+  if (status === "loading" || wrongArea) {
     return (
       <div className="min-h-[80vh] flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-emerald-600" />
+        <Loader2 className="w-8 h-8 animate-spin text-emerald-700" />
       </div>
     );
   }
@@ -81,16 +94,16 @@ export default function DashboardLayout({
     : adminNavItems;
 
   return (
-    <div className="min-h-screen bg-slate-50/60 flex flex-col md:flex-row">
+    <div className="min-h-screen bg-surface flex flex-col md:flex-row">
       {/* Mobile Sidebar Header */}
-      <div className="md:hidden bg-white border-b border-slate-200 p-4 flex items-center justify-between">
+      <div className="md:hidden bg-white border-b border-slate-200/70 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Avatar
             fallback={session.user.fullName || session.user.name || "U"}
             size="sm"
           />
           <div className="text-xs">
-            <p className="font-bold text-slate-900">
+            <p className="font-semibold text-ink">
               {session.user.fullName || session.user.name}
             </p>
             <p className="text-[10px] text-slate-500">{role} Workspace</p>
@@ -98,7 +111,9 @@ export default function DashboardLayout({
         </div>
         <button
           onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
-          className="p-2 text-slate-600 rounded-lg hover:bg-slate-100"
+          aria-label={mobileSidebarOpen ? "Close dashboard menu" : "Open dashboard menu"}
+          aria-expanded={mobileSidebarOpen}
+          className="inline-flex h-9 w-9 items-center justify-center text-ink rounded-full bg-surface hover:bg-pill transition-colors"
         >
           {mobileSidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
@@ -108,21 +123,21 @@ export default function DashboardLayout({
       <aside
         className={`${
           mobileSidebarOpen ? "block" : "hidden"
-        } md:block w-full md:w-64 bg-white border-r border-slate-200 shrink-0 min-h-[calc(100vh-4rem)] p-4 space-y-6`}
+        } md:block w-full md:w-64 bg-white md:border-r border-b md:border-b-0 border-slate-200/70 shrink-0 md:min-h-[calc(100vh-4rem)] p-4 space-y-5`}
       >
-        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+        <div className="p-4 rounded-2xl bg-surface border border-slate-200/50 space-y-2">
           <div className="flex items-center gap-3">
             <Avatar
               fallback={session.user.fullName || session.user.name || "U"}
               size="md"
             />
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-bold text-slate-900 truncate">
+              <p className="text-sm font-semibold text-ink truncate">
                 {session.user.fullName || session.user.name}
               </p>
               <div className="flex items-center gap-1 mt-0.5">
                 <span
-                  className={`text-[10px] font-bold px-2 py-0.5 rounded ${
+                  className={`text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full ${
                     isStudent
                       ? "bg-emerald-100 text-emerald-800"
                       : isClient
@@ -134,7 +149,7 @@ export default function DashboardLayout({
                 </span>
                 {isStudent && session.user.isVerified && (
                   <span className="text-[10px] text-emerald-700 font-semibold flex items-center gap-0.5">
-                    <ShieldCheck className="w-3 h-3 text-emerald-600" />
+                    <ShieldCheck className="w-3 h-3 text-emerald-700" />
                   </span>
                 )}
               </div>
@@ -145,23 +160,30 @@ export default function DashboardLayout({
         <nav className="space-y-1">
           {currentNavItems.map((item) => {
             const Icon = item.icon;
+            // Highlight only the most specific item that matches the path, so
+            // /requests/new marks "Create Request Room" but not "My Request Rooms".
+            const matches = (href: string) =>
+              pathname === href ||
+              (href !== "/dashboard/student" &&
+                href !== "/dashboard/client" &&
+                pathname.startsWith(href + "/"));
             const isActive =
-              pathname === item.href ||
-              (item.href !== "/dashboard/student" &&
-                item.href !== "/dashboard/client" &&
-                pathname.startsWith(item.href + "/"));
+              matches(item.href) &&
+              !currentNavItems.some(
+                (other) => other.href.length > item.href.length && matches(other.href)
+              );
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileSidebarOpen(false)}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-full text-[13px] font-medium transition-colors ${
                   isActive
-                    ? "bg-emerald-600 text-white shadow-sm"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    ? "bg-pill text-ink"
+                    : "text-ink-muted hover:bg-surface hover:text-ink"
                 }`}
               >
-                <Icon className={`w-4 h-4 ${isActive ? "text-white" : "text-slate-400"}`} />
+                <Icon className={`w-4 h-4 ${isActive ? "text-emerald-700" : "text-slate-400"}`} />
                 <span>{item.label}</span>
               </Link>
             );

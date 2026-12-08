@@ -30,25 +30,31 @@ export default function AdminLayout({
   if (status === "loading") {
     return (
       <div className="min-h-[80vh] flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-emerald-600" />
+        <Loader2 className="w-8 h-8 animate-spin text-emerald-700" />
       </div>
     );
   }
 
   if (!session?.user || session.user.role !== "ADMIN") {
     return (
-      <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-4">
-        <ShieldAlert className="w-12 h-12 text-red-500 mx-auto" />
-        <h1 className="text-xl font-bold text-slate-900">Access Restricted</h1>
-        <p className="text-xs text-slate-500">
-          This portal requires Skillora administrative privileges. Please sign in with an administrator account (e.g. admin@skillora.edu).
-        </p>
-        <Link
-          href="/login"
-          className="inline-block px-5 py-2.5 bg-slate-900 text-white font-bold text-xs rounded-xl hover:bg-slate-800"
-        >
-          Go to Sign In
-        </Link>
+      <div className="page-container py-24">
+        <div className="panel-card mx-auto max-w-lg p-10 text-center">
+          <span className="icon-tile mx-auto bg-surface text-red-600">
+            <ShieldAlert className="h-5 w-5" />
+          </span>
+          <h1 className="mt-4 text-2xl font-medium tracking-[-0.03em] text-slate-900">
+            Access restricted
+          </h1>
+          <p className="mt-2 text-sm text-ink-muted">
+            This portal requires Skillora administrative privileges. Please sign in with an administrator account.
+          </p>
+          <Link
+            href={session?.user ? "/" : "/login?callbackUrl=/admin"}
+            className="btn btn-primary mt-6"
+          >
+            {session?.user ? "Back to marketplace" : "Go to log in"}
+          </Link>
+        </div>
       </div>
     );
   }
@@ -63,35 +69,34 @@ export default function AdminLayout({
   ];
 
   return (
-    <div className="min-h-screen bg-slate-100/60 flex flex-col md:flex-row">
-      <div className="md:hidden bg-slate-900 text-white p-4 flex items-center justify-between">
-        <span className="font-bold text-sm flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-emerald-400" />
+    <div className="flex min-h-screen flex-col bg-surface md:flex-row">
+      {/* Mobile header */}
+      <div className="flex items-center justify-between border-b border-slate-200/70 bg-white px-4 py-3 md:hidden">
+        <span className="flex items-center gap-2 text-sm font-semibold text-ink">
+          <ShieldCheck className="h-4 w-4 text-emerald-700" />
           Skillora Admin Console
         </span>
         <button
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="p-1 rounded text-white hover:bg-slate-800"
+          aria-label={mobileOpen ? "Close admin menu" : "Open admin menu"}
+          aria-expanded={mobileOpen}
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-surface text-ink transition-colors hover:bg-pill"
         >
-          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
       <aside
         className={`${
           mobileOpen ? "block" : "hidden"
-        } md:block w-full md:w-64 bg-slate-900 text-slate-300 p-5 shrink-0 min-h-[calc(100vh-4rem)] space-y-6`}
+        } w-full shrink-0 space-y-5 border-b border-slate-200/70 bg-white p-4 md:block md:min-h-[calc(100vh-4rem)] md:w-64 md:border-b-0 md:border-r`}
       >
-        <div className="flex items-center gap-2.5 pb-4 border-b border-slate-800">
-          <div className="w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 font-black flex items-center justify-center text-base">
-            A
-          </div>
+        <div className="flex items-center gap-3 rounded-2xl border border-slate-200/50 bg-surface p-4">
+          <span className="brand-mark">A</span>
           <div>
-            <h2 className="font-extrabold text-sm text-white tracking-tight">
-              Admin Portal
-            </h2>
-            <p className="text-[10px] text-emerald-400 font-medium">
-              Platform Moderation
+            <h2 className="text-sm font-semibold tracking-tight text-ink">Admin Portal</h2>
+            <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-emerald-700">
+              Platform moderation
             </p>
           </div>
         </div>
@@ -105,33 +110,29 @@ export default function AdminLayout({
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
-                  isActive
-                    ? "bg-emerald-600 text-white shadow-sm"
-                    : "text-slate-400 hover:bg-slate-800 hover:text-white"
+                className={`flex items-center gap-3 rounded-full px-3.5 py-2.5 text-[13px] font-medium transition-colors ${
+                  isActive ? "bg-pill text-ink" : "text-ink-muted hover:bg-surface hover:text-ink"
                 }`}
               >
-                <Icon className="w-4 h-4 shrink-0" />
+                <Icon className={`h-4 w-4 shrink-0 ${isActive ? "text-emerald-700" : "text-slate-400"}`} />
                 <span>{item.label}</span>
               </Link>
             );
           })}
         </nav>
 
-        <div className="pt-6 border-t border-slate-800">
+        <div className="border-t border-slate-100 pt-5">
           <Link
             href="/"
-            className="flex items-center gap-2 text-xs text-slate-400 hover:text-white transition-colors"
+            className="flex items-center gap-2 px-3.5 text-[13px] font-medium text-ink-muted transition-colors hover:text-ink"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
+            <ArrowLeft className="h-3.5 w-3.5" />
             <span>Return to Marketplace</span>
           </Link>
         </div>
       </aside>
 
-      <main className="flex-1 p-4 sm:p-8 lg:p-10 max-w-6xl w-full mx-auto">
-        {children}
-      </main>
+      <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-8 lg:p-10">{children}</main>
     </div>
   );
 }
