@@ -36,7 +36,19 @@ export async function POST(req: Request) {
       );
     }
 
-    const { college, studentIdNumber, idCardUrl } = result.data;
+    const { college, studentIdNumber, idCardStorageKey } = result.data;
+
+    // The ID card must be a file this student uploaded through
+    // /api/media/upload (scope "verifications"), which namespaces keys by owner.
+    if (
+      !idCardStorageKey.startsWith(`verifications/${user.id}/`) ||
+      idCardStorageKey.includes("..")
+    ) {
+      return NextResponse.json(
+        { error: "Please upload your college ID card file again." },
+        { status: 400 }
+      );
+    }
 
     const existingPending = await prisma.studentVerification.findFirst({
       where: { userId: user.id, status: "PENDING" },
@@ -55,7 +67,7 @@ export async function POST(req: Request) {
           userId: user.id,
           college: college.trim(),
           studentIdNumber: studentIdNumber.trim(),
-          idCardUrl: idCardUrl.trim(),
+          idCardStorageKey,
           status: "PENDING",
         },
       });

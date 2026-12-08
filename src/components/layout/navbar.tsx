@@ -3,7 +3,8 @@
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useSession, signOut } from "next-auth/react";
+import { useSession } from "next-auth/react";
+import { signOutToHome } from "@/lib/sign-out";
 import {
   Search,
   Menu,
@@ -140,7 +141,6 @@ export function Navbar() {
                     className="flex items-center gap-2 p-1 rounded-full hover:ring-2 hover:ring-emerald-500 transition-all"
                   >
                     <Avatar
-                      src={session.user.avatar}
                       fallback={session.user.fullName || session.user.name || "U"}
                       size="sm"
                     />
@@ -238,7 +238,7 @@ export function Navbar() {
                         <button
                           onClick={() => {
                             setUserDropdownOpen(false);
-                            signOut({ callbackUrl: "/" });
+                            void signOutToHome();
                           }}
                           className="w-full text-left flex items-center gap-2 px-4 py-2 text-red-600 hover:bg-red-50 transition-colors"
                         >

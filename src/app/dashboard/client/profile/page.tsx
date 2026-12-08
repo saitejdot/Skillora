@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import {
-  User,
   Loader2,
   CheckCircle2,
   AlertCircle,
@@ -25,7 +24,6 @@ export default function ClientProfilePage() {
   const [organizationName, setOrganizationName] = useState("");
   const [bio, setBio] = useState("");
   const [website, setWebsite] = useState("");
-  const [profileImageUrl, setProfileImageUrl] = useState("");
 
   useEffect(() => {
     async function load() {
@@ -40,7 +38,6 @@ export default function ClientProfilePage() {
           setOrganizationName(u.clientProfile?.organizationName || "");
           setBio(u.clientProfile?.bio || "");
           setWebsite(u.clientProfile?.website || "");
-          setProfileImageUrl(u.clientProfile?.profileImageUrl || u.avatar || "");
         }
       } catch (err) {
         console.error(err);
@@ -67,7 +64,6 @@ export default function ClientProfilePage() {
           organizationName: organizationName.trim() || null,
           bio: bio.trim() || null,
           website: website.trim() || null,
-          profileImageUrl: profileImageUrl.trim() || null,
         }),
       });
 
@@ -77,7 +73,6 @@ export default function ClientProfilePage() {
       await update({
         fullName,
         name: fullName,
-        avatar: profileImageUrl || undefined,
         clientProfileId: d.clientProfile?.id,
       });
       setSaved(true);
@@ -114,7 +109,7 @@ export default function ClientProfilePage() {
         className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-5"
       >
         <div className="flex items-center gap-4 pb-4 border-b border-slate-100">
-          <Avatar src={profileImageUrl} fallback={fullName} size="lg" />
+          <Avatar fallback={fullName} size="lg" />
           <div>
             <p className="font-bold text-slate-900 text-base">{fullName}</p>
             <p className="text-xs text-slate-500">{email}</p>
@@ -192,19 +187,6 @@ export default function ClientProfilePage() {
               className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
             />
           </div>
-        </div>
-
-        <div>
-          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-            Profile Image URL
-          </label>
-          <input
-            type="url"
-            value={profileImageUrl}
-            onChange={(e) => setProfileImageUrl(e.target.value)}
-            placeholder="https://..."
-            className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
-          />
         </div>
 
         <div>

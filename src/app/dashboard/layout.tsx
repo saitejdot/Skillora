@@ -86,7 +86,6 @@ export default function DashboardLayout({
       <div className="md:hidden bg-white border-b border-slate-200 p-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Avatar
-            src={session.user.avatar}
             fallback={session.user.fullName || session.user.name || "U"}
             size="sm"
           />
@@ -114,7 +113,6 @@ export default function DashboardLayout({
         <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
           <div className="flex items-center gap-3">
             <Avatar
-              src={session.user.avatar}
               fallback={session.user.fullName || session.user.name || "U"}
               size="md"
             />

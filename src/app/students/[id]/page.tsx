@@ -100,7 +100,6 @@ export default async function StudentProfilePage({
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 flex-1">
             <Avatar
-              src={student.profileImageUrl || student.user.avatar}
               fallback={student.user.fullName}
               size="xl"
               className="ring-4 ring-emerald-500/10 shadow-md"

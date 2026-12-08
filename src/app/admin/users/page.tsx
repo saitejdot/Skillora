@@ -108,7 +108,7 @@ export default function AdminUsersPage() {
               <tr key={u.id} className="hover:bg-slate-50">
                 <td className="px-5 py-4">
                   <div className="flex items-center gap-3">
-                    <Avatar src={u.avatar} fallback={u.fullName} size="sm" />
+                    <Avatar fallback={u.fullName} size="sm" />
                     <div>
                       <p className="font-bold text-slate-900">{u.fullName}</p>
                       <p className="text-[11px] text-slate-500">{u.email}</p>

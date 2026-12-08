@@ -76,7 +76,6 @@ export function StudentCard({
             className="flex items-center gap-3 min-w-0 flex-1 group/author"
           >
             <Avatar
-              src={studentProfile.profileImageUrl || user.avatar}
               fallback={user.fullName}
               size="md"
               className="ring-2 ring-emerald-500/10 shrink-0"

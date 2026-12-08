@@ -89,7 +89,6 @@ export async function PUT(req: Request) {
       degree,
       department,
       graduationYear,
-      profileImageUrl,
       portfolioUrl,
       experience,
       githubUrl,
@@ -118,7 +117,6 @@ export async function PUT(req: Request) {
         data: {
           fullName: fullName.trim(),
           ...(phone !== undefined ? { phone: phone?.trim() || null } : {}),
-          ...(profileImageUrl ? { avatar: profileImageUrl } : {}),
         },
       });
 
@@ -131,7 +129,6 @@ export async function PUT(req: Request) {
           degree: degree?.trim() || null,
           department: department?.trim() || null,
           graduationYear: graduationYear ?? null,
-          profileImageUrl: profileImageUrl || authUser.avatar || null,
           portfolioUrl: portfolioUrl?.trim() || null,
           experience: experience?.trim() || null,
           githubUrl: githubUrl?.trim() || null,
@@ -144,9 +141,6 @@ export async function PUT(req: Request) {
           degree: degree?.trim() || null,
           department: department?.trim() || null,
           graduationYear: graduationYear ?? null,
-          ...(profileImageUrl !== undefined
-            ? { profileImageUrl: profileImageUrl || null }
-            : {}),
           portfolioUrl: portfolioUrl?.trim() || null,
           experience: experience?.trim() || null,
           githubUrl: githubUrl?.trim() || null,

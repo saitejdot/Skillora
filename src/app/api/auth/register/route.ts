@@ -31,9 +31,6 @@ export async function POST(req: Request) {
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
-    const defaultAvatar = `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(
-      fullName
-    )}`;
 
     const created = await prisma.$transaction(async (tx) => {
       const user = await tx.user.create({
@@ -44,7 +41,6 @@ export async function POST(req: Request) {
           phone: phone?.trim() || null,
           role,
           isActive: true,
-          avatar: defaultAvatar,
         },
       });
 
@@ -56,7 +52,6 @@ export async function POST(req: Request) {
           data: {
             userId: user.id,
             university: university?.trim() || null,
-            profileImageUrl: defaultAvatar,
             isPublic: true,
           },
         });
@@ -66,7 +61,6 @@ export async function POST(req: Request) {
           data: {
             userId: user.id,
             organizationName: organizationName?.trim() || null,
-            profileImageUrl: defaultAvatar,
           },
         });
         clientProfileId = cp.id;

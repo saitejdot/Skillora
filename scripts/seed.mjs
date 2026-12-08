@@ -259,7 +259,6 @@ async function main() {
       isActive: true,
       isVerified: true,
       verificationStatus: "APPROVED",
-      avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=SkilloraAdminIN",
     },
     update: {
       role: "ADMIN",
@@ -285,7 +284,6 @@ async function main() {
       portfolioUrl: "https://github.com/aarav-sharma-demo",
       githubUrl: "https://github.com/aarav-sharma-demo",
       linkedinUrl: "https://linkedin.com/in/aarav-sharma-demo",
-      avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&auto=format&fit=crop&q=80",
       isVerified: true,
       skills: ["React", "Next.js", "TypeScript", "Node.js", "PostgreSQL"],
       services: [
@@ -324,7 +322,6 @@ async function main() {
       portfolioUrl: "https://behance.net/priyaverma-demo",
       githubUrl: null,
       linkedinUrl: "https://linkedin.com/in/priya-verma-demo",
-      avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300&auto=format&fit=crop&q=80",
       isVerified: true,
       skills: ["Figma", "Adobe Illustrator", "Brand Strategy", "UI/UX Prototyping", "Photoshop"],
       services: [
@@ -363,7 +360,6 @@ async function main() {
       portfolioUrl: "https://github.com/arjun-reddy-ai",
       githubUrl: "https://github.com/arjun-reddy-ai",
       linkedinUrl: "https://linkedin.com/in/arjun-reddy-ai",
-      avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300&auto=format&fit=crop&q=80",
       isVerified: true,
       skills: ["Python", "Machine Learning", "Prompt Engineering", "Node.js", "PostgreSQL"],
       services: [
@@ -402,7 +398,6 @@ async function main() {
       portfolioUrl: "https://vimeo.com/ananyaiyer-demo",
       githubUrl: null,
       linkedinUrl: "https://linkedin.com/in/ananya-iyer-demo",
-      avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=300&auto=format&fit=crop&q=80",
       isVerified: true,
       skills: ["Premiere Pro", "After Effects", "DaVinci Resolve", "Audio Mixing"],
       services: [
@@ -447,7 +442,6 @@ async function main() {
       portfolioUrl: "https://linkedin.com/in/rahul-mehta-demo",
       githubUrl: null,
       linkedinUrl: "https://linkedin.com/in/rahul-mehta-demo",
-      avatar: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=300&auto=format&fit=crop&q=80",
       isVerified: true,
       skills: ["Social Media Ads", "SEO", "Brand Strategy", "Financial Modeling"],
       services: [
@@ -479,7 +473,6 @@ async function main() {
       portfolioUrl: "https://medium.com/@snehanair-demo",
       githubUrl: null,
       linkedinUrl: "https://linkedin.com/in/sneha-nair-demo",
-      avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80",
       isVerified: true,
       skills: ["Content Writing", "SEO", "Audacity"],
       services: [
@@ -511,7 +504,6 @@ async function main() {
       portfolioUrl: "https://soundcloud.com/karthikrao-demo",
       githubUrl: null,
       linkedinUrl: "https://linkedin.com/in/karthik-rao-demo",
-      avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=300&auto=format&fit=crop&q=80",
       isVerified: true,
       skills: ["Audio Mixing", "Audacity", "DaVinci Resolve"],
       services: [
@@ -543,7 +535,6 @@ async function main() {
       portfolioUrl: "https://instagram.com/nehapatel.studio",
       githubUrl: null,
       linkedinUrl: "https://linkedin.com/in/neha-patel-demo",
-      avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=300&auto=format&fit=crop&q=80",
       isVerified: true,
       skills: ["Financial Modeling", "Microsoft Excel", "Lightroom", "Photoshop"],
       services: [
@@ -578,7 +569,6 @@ async function main() {
         isActive: true,
         isVerified: s.isVerified,
         verificationStatus: s.isVerified ? "APPROVED" : "NOT_SUBMITTED",
-        avatar: s.avatar,
       },
       update: {
         fullName: s.fullName,
@@ -596,7 +586,6 @@ async function main() {
         degree: s.degree,
         department: s.department,
         graduationYear: s.graduationYear,
-        profileImageUrl: s.avatar,
         portfolioUrl: s.portfolioUrl,
         experience: s.experience,
         githubUrl: s.githubUrl,
@@ -609,7 +598,6 @@ async function main() {
         degree: s.degree,
         department: s.department,
         graduationYear: s.graduationYear,
-        profileImageUrl: s.avatar,
         portfolioUrl: s.portfolioUrl,
         experience: s.experience,
         githubUrl: s.githubUrl,
@@ -691,7 +679,6 @@ async function main() {
       organizationName: "TechPulse Delhi Pvt. Ltd.",
       bio: "Founder of an early-stage SaaS product in New Delhi looking to collaborate with sharp engineering & video talent from Indian universities.",
       website: "https://techpulsedelhi.example.in",
-      avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=300&auto=format&fit=crop&q=80",
     },
     {
       fullName: "Meera Kapoor",
@@ -700,7 +687,6 @@ async function main() {
       organizationName: "Blossom Organics Studio",
       bio: "D2C skincare & lifestyle studio based in Mumbai, India seeking creative brand designers and short-form video editors.",
       website: "https://blossomorganics.example.in",
-      avatar: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=300&auto=format&fit=crop&q=80",
     },
     {
       fullName: "Rohan Desai",
@@ -709,7 +695,6 @@ async function main() {
       organizationName: "FinEdge Labs Bengaluru",
       bio: "Product lead at a Bengaluru fintech startup outsourcing UI/UX sprints, financial sheets, and technical content.",
       website: "https://finedgelabs.example.in",
-      avatar: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=300&auto=format&fit=crop&q=80",
     },
     {
       fullName: "Kavya Menon",
@@ -718,7 +703,6 @@ async function main() {
       organizationName: "CampusPulse Events Hyderabad",
       bio: "Coordinating corporate college workshops, podcasts, and community events across Hyderabad and Bengaluru.",
       website: "https://campuspulse.example.in",
-      avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=300&auto=format&fit=crop&q=80",
     },
   ];
 
@@ -735,7 +719,6 @@ async function main() {
         role: "CLIENT",
         isActive: true,
         isVerified: true,
-        avatar: c.avatar,
       },
       update: {
         fullName: c.fullName,
@@ -750,13 +733,11 @@ async function main() {
         organizationName: c.organizationName,
         bio: c.bio,
         website: c.website,
-        profileImageUrl: c.avatar,
       },
       update: {
         organizationName: c.organizationName,
         bio: c.bio,
         website: c.website,
-        profileImageUrl: c.avatar,
       },
     });
 

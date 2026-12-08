@@ -2,7 +2,8 @@
 
 import React from "react";
 import Link from "next/link";
-import { useSession, signOut } from "next-auth/react";
+import { useSession } from "next-auth/react";
+import { signOutToHome } from "@/lib/sign-out";
 import { LogOut, Shield, User } from "lucide-react";
 
 export default function SettingsPage() {
@@ -72,7 +73,7 @@ export default function SettingsPage() {
           </p>
         </div>
         <button
-          onClick={() => signOut({ callbackUrl: "/" })}
+          onClick={() => void signOutToHome()}
           className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs transition-colors flex items-center gap-1.5"
         >
           <LogOut className="w-3.5 h-3.5" />

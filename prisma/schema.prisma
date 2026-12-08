@@ -390,7 +390,9 @@ model StudentVerification {
   user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   college         String
   studentIdNumber String
-  idCardUrl       String
+  /// Private storage key of the uploaded ID card image/PDF. The DB column is
+  /// still named "idCardUrl", so no migration is needed.
+  idCardStorageKey String            @map("idCardUrl")
   status          VerificationStatus @default(PENDING)
   adminNote       String?
   createdAt       DateTime           @default(now())

@@ -1,19 +1,24 @@
-"use client";
-
 import * as React from "react";
-import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 interface AvatarProps extends React.HTMLAttributes<HTMLDivElement> {
-  src?: string | null;
-  alt?: string;
   fallback?: string;
   size?: "sm" | "md" | "lg" | "xl";
 }
 
+function getInitials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "U";
+  const first = parts[0][0];
+  const last = parts.length > 1 ? parts[parts.length - 1][0] : parts[0][1] ?? "";
+  return `${first}${last}`.toUpperCase();
+}
+
+/**
+ * Profile badge that shows the user's initials. Skillora does not display
+ * profile pictures or generated avatar images.
+ */
 export function Avatar({
-  src,
-  alt = "User Avatar",
   fallback = "U",
   size = "md",
   className,
@@ -26,28 +31,18 @@ export function Avatar({
     xl: "h-20 w-20 text-xl font-bold",
   };
 
-  const [imageError, setImageError] = React.useState(false);
-
   return (
     <div
+      role="img"
+      aria-label={fallback}
       className={cn(
-        "relative flex shrink-0 overflow-hidden rounded-full border border-slate-200 bg-slate-100 items-center justify-center font-medium text-slate-600",
+        "relative flex shrink-0 overflow-hidden rounded-full border border-emerald-200 bg-emerald-50 items-center justify-center font-semibold text-emerald-800",
         sizeClasses[size],
         className
       )}
       {...props}
     >
-      {src && !imageError ? (
-        <img
-          src={src}
-          alt={alt}
-          className="aspect-square h-full w-full object-cover"
-          onError={() => setImageError(true)}
-        />
-      ) : (
-        <span>{fallback.slice(0, 2).toUpperCase()}</span>
-      )}
+      <span>{getInitials(fallback)}</span>
     </div>
   );
 }
-

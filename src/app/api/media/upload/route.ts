@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth";
-import { uploadPrivateFile, validateUploadFile } from "@/lib/storage";
+import {
+  uploadPrivateFile,
+  validateUploadFile,
+  VERIFICATION_MIME_TYPES,
+} from "@/lib/storage";
 
 export async function POST(req: Request) {
   try {
@@ -32,6 +36,21 @@ export async function POST(req: Request) {
       );
     }
 
+    if (scope === "verifications") {
+      if (authUser.role !== "STUDENT") {
+        return NextResponse.json(
+          { error: "Only students can upload a college ID card." },
+          { status: 403 }
+        );
+      }
+      if (!VERIFICATION_MIME_TYPES.includes(file.type)) {
+        return NextResponse.json(
+          { error: "Upload your college ID card as a JPG, PNG, WebP image or a PDF." },
+          { status: 400 }
+        );
+      }
+    }
+
     const validation = validateUploadFile(file.type, file.size);
     if (!validation.valid || !validation.mediaType) {
       return NextResponse.json({ error: validation.error }, { status: 400 });
@@ -45,6 +64,8 @@ export async function POST(req: Request) {
         ? "proposals"
         : scope === "portfolios"
         ? "portfolios"
+        : scope === "verifications"
+        ? "verifications"
         : "requests";
 
     const uploaded = await uploadPrivateFile({
@@ -52,6 +73,8 @@ export async function POST(req: Request) {
       fileName: file.name,
       mimeType: file.type,
       prefix,
+      // ID cards are bound to their owner so a key can only be submitted by them.
+      ownerId: prefix === "verifications" ? authUser.id : undefined,
     });
 
     return NextResponse.json(

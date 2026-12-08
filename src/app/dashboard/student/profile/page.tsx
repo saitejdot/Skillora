@@ -4,7 +4,6 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import {
-  User,
   ShieldCheck,
   GraduationCap,
   Github,
@@ -18,6 +17,8 @@ import {
   ExternalLink,
   Clock,
   Lock,
+  FileText,
+  Upload,
 } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 
@@ -39,7 +40,6 @@ export default function StudentProfileManagementPage() {
   const [graduationYear, setGraduationYear] = useState("2027");
   const [experience, setExperience] = useState("");
   const [portfolioUrl, setPortfolioUrl] = useState("");
-  const [profileImageUrl, setProfileImageUrl] = useState("");
   const [githubUrl, setGithubUrl] = useState("");
   const [linkedinUrl, setLinkedinUrl] = useState("");
   const [isPublic, setIsPublic] = useState(true);
@@ -49,7 +49,8 @@ export default function StudentProfileManagementPage() {
   // Verification
   const [userStatus, setUserStatus] = useState<any>(null);
   const [studentIdNumber, setStudentIdNumber] = useState("");
-  const [idCardUrl, setIdCardUrl] = useState("");
+  const [idCardFile, setIdCardFile] = useState<File | null>(null);
+  const [idCardPreview, setIdCardPreview] = useState("");
   const [verifying, setVerifying] = useState(false);
   const [verifMessage, setVerifMessage] = useState("");
 
@@ -73,7 +74,6 @@ export default function StudentProfileManagementPage() {
             setGraduationYear(sp.graduationYear ? String(sp.graduationYear) : "2027");
             setExperience(sp.experience || "");
             setPortfolioUrl(sp.portfolioUrl || "");
-            setProfileImageUrl(sp.profileImageUrl || u.avatar || "");
             setGithubUrl(sp.githubUrl || "");
             setLinkedinUrl(sp.linkedinUrl || "");
             setIsPublic(sp.isPublic ?? true);
@@ -124,7 +124,6 @@ export default function StudentProfileManagementPage() {
           graduationYear: graduationYear ? parseInt(graduationYear, 10) : null,
           experience: experience.trim() || null,
           portfolioUrl: portfolioUrl.trim() || null,
-          profileImageUrl: profileImageUrl.trim() || null,
           githubUrl: githubUrl.trim() || null,
           linkedinUrl: linkedinUrl.trim() || null,
           isPublic,
@@ -139,7 +138,6 @@ export default function StudentProfileManagementPage() {
       await update({
         fullName,
         name: fullName,
-        avatar: profileImageUrl || undefined,
         studentProfileId: data.studentProfile?.id,
       });
       setSaveSuccess(true);
@@ -151,25 +149,77 @@ export default function StudentProfileManagementPage() {
     }
   };
 
+  // Release the local preview URL when it is replaced or the page unmounts.
+  useEffect(() => {
+    return () => {
+      if (idCardPreview) URL.revokeObjectURL(idCardPreview);
+    };
+  }, [idCardPreview]);
+
+  const handleIdCardChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null;
+    setVerifMessage("");
+
+    if (!file) {
+      setIdCardFile(null);
+      setIdCardPreview("");
+      return;
+    }
+
+    const isPdf = file.type === "application/pdf";
+    const isImage = ["image/jpeg", "image/png", "image/webp"].includes(file.type);
+    const maxBytes = (isPdf ? 15 : 10) * 1024 * 1024;
+
+    if (!isPdf && !isImage) {
+      setVerifMessage("Error: Upload your ID card as a JPG, PNG, WebP image or a PDF.");
+      e.target.value = "";
+      return;
+    }
+    if (file.size > maxBytes) {
+      setVerifMessage(`Error: The file is too large (max ${isPdf ? 15 : 10} MB).`);
+      e.target.value = "";
+      return;
+    }
+
+    setIdCardFile(file);
+    setIdCardPreview(isImage ? URL.createObjectURL(file) : "");
+  };
+
   const handleSubmitVerification = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!idCardFile) {
+      setVerifMessage("Error: Please choose an image or PDF of your college ID card.");
+      return;
+    }
     setVerifying(true);
     setVerifMessage("");
 
     try {
+      const formData = new FormData();
+      formData.append("file", idCardFile);
+      formData.append("scope", "verifications");
+      const uploadRes = await fetch("/api/media/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const uploaded = await uploadRes.json();
+      if (!uploadRes.ok) throw new Error(uploaded.error || "ID card upload failed");
+
       const res = await fetch("/api/user/verification", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           college: university.trim() || "Indian University Student",
           studentIdNumber: studentIdNumber.trim(),
-          idCardUrl: idCardUrl.trim(),
+          idCardStorageKey: uploaded.storageKey,
         }),
       });
 
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Verification submission failed");
 
+      setIdCardFile(null);
+      setIdCardPreview("");
       setVerifMessage("Verification submitted! Admins will review your campus ID.");
       setUserStatus((prev: any) => ({ ...prev, verificationStatus: "PENDING" }));
     } catch (err: any) {
@@ -219,7 +269,6 @@ export default function StudentProfileManagementPage() {
       >
         <div className="flex items-center gap-4 pb-4 border-b border-slate-100">
           <Avatar
-            src={profileImageUrl || userStatus?.avatar}
             fallback={fullName}
             size="xl"
           />
@@ -428,18 +477,6 @@ export default function StudentProfileManagementPage() {
           </div>
           <div>
             <label className="block text-[11px] font-bold text-slate-600 mb-1 flex items-center gap-1">
-              <User className="w-3.5 h-3.5" /> Profile Image URL
-            </label>
-            <input
-              type="url"
-              value={profileImageUrl}
-              onChange={(e) => setProfileImageUrl(e.target.value)}
-              placeholder="https://..."
-              className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
-            />
-          </div>
-          <div>
-            <label className="block text-[11px] font-bold text-slate-600 mb-1 flex items-center gap-1">
               <Github className="w-3.5 h-3.5" /> GitHub URL
             </label>
             <input
@@ -543,19 +580,54 @@ export default function StudentProfileManagementPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  ID Card Image URL *
+                <label
+                  htmlFor="id-card-file"
+                  className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1"
+                >
+                  College ID Card (image or PDF) *
+                </label>
+                <label
+                  htmlFor="id-card-file"
+                  className="flex items-center gap-2 w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-dashed border-slate-300 rounded-xl cursor-pointer hover:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500 text-slate-700"
+                >
+                  <Upload className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span className="truncate">
+                    {idCardFile ? idCardFile.name : "Choose JPG, PNG, WebP or PDF"}
+                  </span>
                 </label>
                 <input
-                  type="url"
-                  required
-                  value={idCardUrl}
-                  onChange={(e) => setIdCardUrl(e.target.value)}
-                  placeholder="https://..."
-                  className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+                  id="id-card-file"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,application/pdf"
+                  onChange={handleIdCardChange}
+                  className="sr-only"
                 />
+                <p className="mt-1 text-[11px] text-slate-500">
+                  Images up to 10 MB, PDF up to 15 MB. Only admins can see this file.
+                </p>
               </div>
             </div>
+            {idCardFile && (
+              <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                {idCardPreview ? (
+                  <img
+                    src={idCardPreview}
+                    alt="Selected college ID card"
+                    className="h-20 w-32 object-cover rounded-lg border border-slate-200 bg-white"
+                  />
+                ) : (
+                  <div className="h-20 w-20 flex items-center justify-center rounded-lg border border-slate-200 bg-white">
+                    <FileText className="w-8 h-8 text-slate-400" />
+                  </div>
+                )}
+                <div className="min-w-0 text-xs">
+                  <div className="font-semibold text-slate-800 truncate">{idCardFile.name}</div>
+                  <div className="text-slate-500">
+                    {(idCardFile.size / (1024 * 1024)).toFixed(2)} MB
+                  </div>
+                </div>
+              </div>
+            )}
             <div className="flex justify-end">
               <button
                 type="submit"

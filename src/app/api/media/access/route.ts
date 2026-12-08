@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth";
-import { getPrivateFileBuffer, getShortLivedSignedUrl } from "@/lib/storage";
+import {
+  fileNameFromStorageKey,
+  getPrivateFileBuffer,
+  getShortLivedSignedUrl,
+  guessMimeType,
+} from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 
@@ -20,8 +25,21 @@ export async function GET(req: Request) {
     let fileName = "file";
     let mimeType = "application/octet-stream";
 
+    // College ID cards: only the student who uploaded it and admins.
+    // Checked on its own so no other record type can grant access to it.
+    const isVerificationKey = key.startsWith("verifications/");
+    if (isVerificationKey) {
+      fileName = fileNameFromStorageKey(key);
+      mimeType = guessMimeType(key);
+      // Keys are namespaced "verifications/<ownerUserId>/..." at upload time,
+      // and /api/user/verification only accepts the student's own keys.
+      if (key.startsWith(`verifications/${authUser.id}/`)) {
+        authorized = true;
+      }
+    }
+
     // Check RequestMedia authorization
-    const reqMedia = await prisma.requestMedia.findFirst({
+    const reqMedia = isVerificationKey ? null : await prisma.requestMedia.findFirst({
       where: { storageKey: key },
       include: {
         requestRoom: {
@@ -52,7 +70,7 @@ export async function GET(req: Request) {
     }
 
     // Check ProposalAttachment authorization
-    if (!reqMedia) {
+    if (!isVerificationKey && !reqMedia) {
       const propAtt = await prisma.proposalAttachment.findFirst({
         where: { storageKey: key },
         include: {
@@ -83,7 +101,7 @@ export async function GET(req: Request) {
     }
 
     // Check Portfolio sample authorization (publicly viewable to authenticated users)
-    if (!reqMedia && !authorized) {
+    if (!isVerificationKey && !reqMedia && !authorized) {
       const portfolio = await prisma.portfolio.findFirst({
         where: { sampleStorageKey: key },
       });

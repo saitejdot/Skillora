@@ -50,7 +50,7 @@ export async function PUT(req: Request) {
       );
     }
 
-    const { fullName, phone, organizationName, bio, website, profileImageUrl } =
+    const { fullName, phone, organizationName, bio, website } =
       parsed.data;
 
     const clientProfile = await prisma.$transaction(async (tx) => {
@@ -59,7 +59,6 @@ export async function PUT(req: Request) {
         data: {
           fullName: fullName.trim(),
           ...(phone !== undefined ? { phone: phone?.trim() || null } : {}),
-          ...(profileImageUrl ? { avatar: profileImageUrl } : {}),
         },
       });
 
@@ -70,15 +69,11 @@ export async function PUT(req: Request) {
           organizationName: organizationName?.trim() || null,
           bio: bio?.trim() || null,
           website: website?.trim() || null,
-          profileImageUrl: profileImageUrl || authUser.avatar || null,
         },
         update: {
           organizationName: organizationName?.trim() || null,
           bio: bio?.trim() || null,
           website: website?.trim() || null,
-          ...(profileImageUrl !== undefined
-            ? { profileImageUrl: profileImageUrl || null }
-            : {}),
         },
       });
     });

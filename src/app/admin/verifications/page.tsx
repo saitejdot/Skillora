@@ -8,6 +8,7 @@ import {
   ExternalLink,
   Loader2,
   GraduationCap,
+  FileText,
 } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 
@@ -90,7 +91,6 @@ export default function AdminVerificationsPage() {
             >
               <div className="flex items-start gap-4">
                 <Avatar
-                  src={ver.user.avatar}
                   fallback={ver.user.fullName}
                   size="lg"
                 />
@@ -124,17 +124,38 @@ export default function AdminVerificationsPage() {
               </div>
 
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 self-end md:self-auto">
-                {ver.idCardUrl && (
-                  <a
-                    href={ver.idCardUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition-colors"
-                  >
-                    <span>View Student ID</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                )}
+                {ver.idCardStorageKey && (() => {
+                  // Older requests may still hold an external link.
+                  const isLegacyLink = /^https?:\/\//i.test(ver.idCardStorageKey);
+                  const fileHref = isLegacyLink
+                    ? ver.idCardStorageKey
+                    : `/api/media/access?key=${encodeURIComponent(ver.idCardStorageKey)}`;
+                  const isImage =
+                    !isLegacyLink && /\.(jpe?g|png|webp|gif)$/i.test(ver.idCardStorageKey);
+
+                  return (
+                    <a
+                      href={fileHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 p-1.5 pr-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition-colors"
+                    >
+                      {isImage ? (
+                        <img
+                          src={fileHref}
+                          alt={`College ID card of ${ver.user.fullName}`}
+                          className="h-12 w-20 object-cover rounded-lg border border-slate-200 bg-white"
+                        />
+                      ) : (
+                        <span className="h-12 w-12 flex items-center justify-center rounded-lg border border-slate-200 bg-white">
+                          <FileText className="w-5 h-5 text-slate-500" />
+                        </span>
+                      )}
+                      <span>View Student ID</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  );
+                })()}
 
                 {ver.status === "PENDING" && (
                   <div className="flex items-center gap-2">

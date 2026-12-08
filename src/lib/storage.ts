@@ -87,6 +87,39 @@ export function validateUploadFile(mimeType: string, sizeBytes: number): {
   return { valid: true, mediaType };
 }
 
+/** Images and PDFs accepted for a student's college ID card. */
+export const VERIFICATION_MIME_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "application/pdf",
+];
+
+const MIME_BY_EXTENSION: Record<string, string> = {
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+  gif: "image/gif",
+  pdf: "application/pdf",
+  mp4: "video/mp4",
+  webm: "video/webm",
+  mov: "video/quicktime",
+  txt: "text/plain",
+};
+
+/** Best-effort content type from a storage key's file extension. */
+export function guessMimeType(storageKey: string): string {
+  const ext = storageKey.split(".").pop()?.toLowerCase() || "";
+  return MIME_BY_EXTENSION[ext] || "application/octet-stream";
+}
+
+/** Original file name from a storage key ("prefix/[owner/]uuid-name"). */
+export function fileNameFromStorageKey(storageKey: string): string {
+  const base = storageKey.split("/").pop() || "file";
+  return base.replace(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}-/i, "") || "file";
+}
+
 export function sanitizeFileName(name: string): string {
   return name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 100);
 }
@@ -95,11 +128,14 @@ export async function uploadPrivateFile(params: {
   buffer: Buffer;
   fileName: string;
   mimeType: string;
-  prefix: "requests" | "proposals" | "portfolios";
+  prefix: "requests" | "proposals" | "portfolios" | "verifications";
+  /** When set, the key is namespaced to this owner: prefix/ownerId/uuid-name. */
+  ownerId?: string;
 }): Promise<{ storageKey: string; provider: "s3" | "local" }> {
   const safeName = sanitizeFileName(params.fileName);
   const uniqueId = crypto.randomUUID();
-  const storageKey = `${params.prefix}/${uniqueId}-${safeName}`;
+  const ownerSegment = params.ownerId ? `${sanitizeFileName(params.ownerId)}/` : "";
+  const storageKey = `${params.prefix}/${ownerSegment}${uniqueId}-${safeName}`;
 
   const s3Config = getS3Config();
   if (s3Config) {

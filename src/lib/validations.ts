@@ -28,7 +28,6 @@ export const studentProfileSchema = z.object({
   degree: z.string().max(150).optional().nullable(),
   department: z.string().max(150).optional().nullable(),
   graduationYear: z.coerce.number().int().min(2000).max(2035).optional().nullable(),
-  profileImageUrl: z.string().url("Invalid image URL").optional().or(z.literal("")).nullable(),
   portfolioUrl: z.string().url("Invalid portfolio URL").optional().or(z.literal("")).nullable(),
   experience: z.string().max(2000).optional().nullable(),
   githubUrl: z.string().url("Invalid GitHub URL").optional().or(z.literal("")).nullable(),
@@ -43,7 +42,6 @@ export const clientProfileSchema = z.object({
   organizationName: z.string().max(150).optional().nullable(),
   bio: z.string().max(1000).optional().nullable(),
   website: z.string().url("Invalid website URL").optional().or(z.literal("")).nullable(),
-  profileImageUrl: z.string().url("Invalid image URL").optional().or(z.literal("")).nullable(),
 });
 
 export const studentServiceSchema = z.object({
@@ -114,7 +112,10 @@ export const proposalSchema = z.object({
 export const verificationSchema = z.object({
   college: z.string().min(2, "University / college name is required"),
   studentIdNumber: z.string().min(2, "Student ID / Roll number is required"),
-  idCardUrl: z.string().url("Valid College ID card image link is required"),
+  idCardStorageKey: z
+    .string()
+    .trim()
+    .min(1, "Upload an image or PDF of your college ID card"),
 });
 
 export const categorySchema = z.object({
