@@ -174,3 +174,5 @@ src/
 - Self-service password reset is not available yet. It needs email delivery and a reset-token flow.
 - Some admin actions do not show an error message if saving fails.
 - There is no automated test suite.
+
+- Let me know if anything is out of lane or creating issues.
